@@ -87,7 +87,8 @@ function updateActionButtons(job){
   badge.className=`badge ${status}`;
   badge.textContent=names[status];
   $('saveDraft').textContent=status==='draft'?'Guardar borrador':'Guardar cambios';
-  $('publishJob').hidden=status!=='draft';
+  $('publishJob').hidden=!(status==='draft'||status==='active');
+  $('publishJob').textContent=status==='active'?'Actualizar publicación':'Publicar convocatoria';
   $('closeJob').hidden=status!=='active';
   $('reactivateJob').hidden=!(status==='closed'||status==='expired');
   $('duplicateJob').hidden=isNew;

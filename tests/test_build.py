@@ -59,7 +59,12 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn("baseSalary", marked)
         else:
             self.assertEqual(marked["baseSalary"]["currency"], "USD")
-            self.assertEqual(marked["baseSalary"]["value"]["value"], self.job["salary"]["value"])
+            salary_value = marked["baseSalary"]["value"]
+            if self.job["salary"].get("value") is not None:
+                self.assertEqual(salary_value["value"], self.job["salary"]["value"])
+            else:
+                self.assertEqual(salary_value["minValue"], self.job["salary"]["minValue"])
+                self.assertEqual(salary_value["maxValue"], self.job["salary"]["maxValue"])
         self.assertNotIn("noindex", detail)
         self.assertIn('content="token-fixture"', home)
         self.assertIn("404", (out / "404.html").read_text(encoding="utf-8"))
