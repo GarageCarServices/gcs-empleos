@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {validateAll,effective,state,whatsappUrl} from '../../src/admin/validation.js';
 import * as mock from '../../src/admin/mock-api.js';
 import {encodeBase64,decodeBase64,login,logout,read,write,ApiError} from '../../src/admin/github-api.js';
+import {territorio} from '../../src/admin/territorio.js';
 
 const root=new URL('../../',import.meta.url);
 const data=name=>JSON.parse(fs.readFileSync(new URL(`data/${name}.json`,root),'utf8'));
@@ -79,4 +80,15 @@ test('panel evita HTML dinámico, almacenamiento persistente y usa controles nat
   assert.match(html,/id="datePostedDate"[^>]*type="date"/);
   assert.match(html,/id="validThroughDate"[^>]*type="date"/);
   assert.match(html,/id="validThroughTime"[^>]*type="time"/);
+});
+
+test('catálogo territorial cubre la ubicación publicada y los 262 distritos',()=>{
+  const departments=Object.values(territorio);
+  assert.equal(departments.length,14);
+  assert.equal(departments.reduce((count,municipalities)=>count+Object.keys(municipalities).length,0),44);
+  assert.equal(departments.reduce((count,municipalities)=>count+Object.values(municipalities).reduce((sum,districts)=>sum+districts.length,0),0),262);
+  const {addressRegion,addressLocality}=data('empresa').location;
+  assert.ok(Object.values(territorio[addressRegion]).some(districts=>districts.includes(addressLocality)));
+  const html=fs.readFileSync(new URL('../../src/admin/index.html',import.meta.url),'utf8');
+  assert.doesNotMatch(html,/repoIdentity|sessionIdentity|name="addressCountry"/);
 });

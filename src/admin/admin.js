@@ -1,5 +1,6 @@
 import {BUILD} from './build-config.js';
 import {validateAll,effective,state,whatsappUrl,siteUrl,https,LOCATION_KEYS,APP_KEYS,SV_OFFSET} from './validation.js';
+import {territorio} from './territorio.js';
 
 const $=id=>document.getElementById(id);
 const clone=value=>structuredClone(value);
@@ -12,6 +13,69 @@ const formValue=(form,name)=>form.elements.namedItem(name).value;
 const setValue=(form,name,value)=>{form.elements.namedItem(name).value=value??'';};
 const nullable=value=>value.trim()?value.trim():null;
 const lines=value=>value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+const listFields=['responsibilities','skills','conditions','benefits'];
+
+function nextIdentity(title=''){
+  const stamp=nowLocal().replace(/[-:T]/g,'').slice(0,14);
+  let id;
+  do{id=`GCS-${stamp}-${crypto.getRandomValues(new Uint16Array(1))[0].toString(16).toUpperCase().padStart(4,'0')}`;}
+  while(docs.vacantes.jobs.some(job=>job.id===id));
+  return {id,slug:`${slugify(title)||'convocatoria'}-${id.toLowerCase()}`};
+}
+
+function fillSelect(select,values,placeholder,value=''){
+  select.replaceChildren(new Option(placeholder,''));
+  for(const item of values)select.add(new Option(item,item));
+  select.value=values.includes(value)?value:'';
+}
+function setTerritory(form,location,inherit=false){
+  const region=form.elements.namedItem('addressRegion');
+  const municipality=form.elements.namedItem('municipality');
+  const locality=form.elements.namedItem('addressLocality');
+  fillSelect(region,Object.keys(territorio),inherit?'Heredar de la empresa':'Selecciona departamento',location?.addressRegion);
+  const municipalities=territorio[region.value]||{};
+  const chosen=Object.keys(municipalities).find(name=>municipalities[name].includes(location?.addressLocality));
+  fillSelect(municipality,Object.keys(municipalities),inherit?'Heredar de la empresa':'Selecciona municipio',chosen);
+  fillSelect(locality,municipalities[municipality.value]||[],inherit?'Heredar de la empresa':'Selecciona distrito',location?.addressLocality);
+}
+function territoryChanged(form,field,inherit){
+  const region=form.elements.namedItem('addressRegion');
+  const municipality=form.elements.namedItem('municipality');
+  const locality=form.elements.namedItem('addressLocality');
+  if(field==='addressRegion'){
+    fillSelect(municipality,Object.keys(territorio[region.value]||{}),inherit?'Heredar de la empresa':'Selecciona municipio');
+    fillSelect(locality,[],inherit?'Heredar de la empresa':'Selecciona distrito');
+  }else if(field==='municipality')fillSelect(locality,territorio[region.value]?.[municipality.value]||[],inherit?'Heredar de la empresa':'Selecciona distrito');
+  if(form.id==='jobForm')updateInheritance();
+}
+function listEditor(form,key,items){
+  const textarea=form.elements.namedItem(key);
+  const field=textarea.closest('.list-field');
+  let editor=textarea.nextElementSibling;
+  if(!editor?.classList.contains('list-editor')){
+    editor=document.createElement('div');editor.className='list-editor';editor.setAttribute('role','group');editor.setAttribute('aria-label',field.querySelector('span').textContent.trim());
+    textarea.after(editor);textarea.hidden=true;
+  }
+  editor.replaceChildren();
+  const rows=document.createElement('div');rows.className='list-rows';editor.append(rows);
+  const add=(value='')=>{
+    const row=document.createElement('div');row.className='list-row';
+    const input=document.createElement('input');input.type='text';input.value=value;input.setAttribute('aria-label',`${field.querySelector('span').textContent.trim()}, elemento ${rows.children.length+1}`);
+    const remove=document.createElement('button');remove.type='button';remove.className='secondary small-btn';remove.textContent='Quitar';
+    remove.addEventListener('click',()=>{row.remove();updateInheritance();});
+    input.addEventListener('input',updateInheritance);row.append(input,remove);rows.append(row);
+    if(!value)input.focus();
+  };
+  for(const value of items)add(value);
+  const button=document.createElement('button');button.type='button';button.className='secondary small-btn';button.textContent='Añadir elemento';button.addEventListener('click',()=>add());editor.append(button);
+}
+function listValues(form,key){return [...form.elements.namedItem(key).nextElementSibling.querySelectorAll('.list-row input')].map(input=>input.value.trim()).filter(Boolean);}
+function territoryError(form,inherit=false){
+  const region=formValue(form,'addressRegion'),municipality=formValue(form,'municipality'),district=formValue(form,'addressLocality');
+  if(inherit && !region && !municipality && !district)return null;
+  if(!region || !municipality || !district || !territorio[region]?.[municipality]?.includes(district))return 'Selecciona un departamento, municipio y distrito válidos de El Salvador.';
+  return null;
+}
 
 function setStatus(message,tone='info'){
   for(const id of ['globalStatus','loginStatus']){
@@ -104,8 +168,9 @@ function populateJob(job){
   const closes=splitIsoDateTime(job.validThrough);
   setValue(f,'validThroughDate',closes.date);
   setValue(f,'validThroughTime',closes.time);
-  for(const key of ['responsibilities','skills','conditions','benefits'])setValue(f,key,(job[key]||[]).join('\n'));
-  for(const key of LOCATION_KEYS)setValue(f,key,job.location?.[key]);
+  for(const key of listFields)listEditor(f,key,job[key]||[]);
+  setTerritory(f,job.location,true);
+  for(const key of ['streetAddress','postalCode'])setValue(f,key,job.location?.[key]);
   for(const key of APP_KEYS){const value=job.application?.[key];setValue(f,key,key.endsWith('Enabled')?(value===null||value===undefined?'inherit':String(value)):value);}
   setValue(f,'salaryMode',job.salary?(job.salary.value!=null?'value':'range'):'none');
   setValue(f,'salaryUnit',job.salary?.unitText||'MONTH');
@@ -114,9 +179,8 @@ function populateJob(job){
   $('channelsConfirmed').checked=false;
   const lockIdentity=!isNew;
   const lockDate=!isNew && job.status!=='draft';
-  f.elements.namedItem('id').readOnly=lockIdentity;
-  f.elements.namedItem('slug').readOnly=lockIdentity;
-  $('generateSlug').hidden=lockIdentity;
+  f.elements.namedItem('id').readOnly=true;
+  f.elements.namedItem('slug').readOnly=true;
   f.elements.namedItem('datePostedDate').disabled=lockDate;
   $('setTodayDate').hidden=lockDate;
   $('datePostedHint').textContent=lockDate?'Fecha original bloqueada porque esta convocatoria ya fue publicada.':'Fecha real de apertura (no futura). Se bloquea tras publicar.';
@@ -140,8 +204,9 @@ function collectJob(){
   else job.datePosted=postedDate;
   job.validThrough=combineIsoDateTime(formValue(f,'validThroughDate'),formValue(f,'validThroughTime'));
   for(const key of ['employmentType','summary','education','experience','schedule'])job[key]=nullable(formValue(f,key));
-  for(const key of ['responsibilities','skills','conditions','benefits'])job[key]=lines(formValue(f,key));
-  const loc={};for(const key of LOCATION_KEYS){const v=nullable(formValue(f,key));if(v!==null)loc[key]=v;}job.location=Object.keys(loc).length?loc:null;
+  for(const key of listFields)job[key]=listValues(f,key);
+  const loc={};for(const key of ['addressRegion','addressLocality','streetAddress','postalCode']){const v=nullable(formValue(f,key));if(v!==null)loc[key]=v;}
+  job.location=Object.keys(loc).length?loc:null;
   const app={};for(const key of APP_KEYS){const v=formValue(f,key);app[key]=key.endsWith('Enabled')?(v==='inherit'?null:v==='true'):nullable(v);}job.application=app;
   const mode=formValue(f,'salaryMode');const unitText=formValue(f,'salaryUnit');
   job.salary=mode==='value'?{currency:'USD',unitText,value:Number(formValue(f,'salaryValue'))}:mode==='range'?{currency:'USD',unitText,minValue:Number(formValue(f,'salaryMin')),maxValue:Number(formValue(f,'salaryMax'))}:null;
@@ -164,7 +229,7 @@ function updateInheritance(){
 function openJob(id){
   if(!leaveEditor())return;
   editingId=id;isNew=id===null;
-  const job=id===null?jobBase():docs.vacantes.jobs.find(j=>j.id===id);
+  const job=id===null?{...jobBase(),...nextIdentity()}:docs.vacantes.jobs.find(j=>j.id===id);
   if(!job)return;
   $('editorTitle').textContent=id===null?'Nueva vacante':job.title;
   $('jobsListView').hidden=true;
@@ -229,7 +294,8 @@ function updateLogoPreview(){
 function renderCompany(){
   const f=$('companyForm'),c=docs.empresa;
   for(const key of ['name','sameAs','logoPath'])setValue(f,key,c.organization[key]);
-  for(const key of LOCATION_KEYS)setValue(f,key,c.location[key]);
+  setTerritory(f,c.location);
+  for(const key of ['streetAddress','postalCode'])setValue(f,key,c.location[key]);
   for(const key of ['email','formUrl','whatsappNumber','whatsappMessage'])setValue(f,key,c.contact[key]);
   for(const key of ['facebook','instagram'])setValue(f,key,c.socialLinks[key]);
   f.elements.namedItem('formEnabled').checked=c.contact.formEnabled;f.elements.namedItem('whatsappEnabled').checked=c.contact.whatsappEnabled;
@@ -239,7 +305,8 @@ function renderCompany(){
 function collectCompany(){
   const f=$('companyForm'),c=clone(docs.empresa);
   c.organization.name=formValue(f,'name').trim();c.organization.sameAs=nullable(formValue(f,'sameAs'));c.organization.logoPath=nullable(formValue(f,'logoPath'));
-  for(const key of LOCATION_KEYS)c.location[key]=nullable(formValue(f,key));
+  for(const key of ['addressRegion','addressLocality','streetAddress','postalCode'])c.location[key]=nullable(formValue(f,key));
+  c.location.addressCountry='SV';
   for(const key of ['email','formUrl','whatsappNumber','whatsappMessage'])c.contact[key]=nullable(formValue(f,key));
   c.contact.formEnabled=f.elements.namedItem('formEnabled').checked;c.contact.whatsappEnabled=f.elements.namedItem('whatsappEnabled').checked;
   for(const key of ['facebook','instagram'])c.socialLinks[key]=nullable(formValue(f,key));
@@ -258,7 +325,6 @@ function showApp(login){
   docs=Object.fromEntries(Object.entries(login.files).map(([key,value])=>[key,value.data]));
   sha=Object.fromEntries(Object.entries(login.files).map(([key,value])=>[key,value.sha]));
   $('loginView').hidden=true;$('appView').hidden=false;$('logout').hidden=false;
-  $('sessionIdentity').textContent=`${login.user} · ${login.repository}${login.permissions?.push===false?' · Sin permiso de escritura informado':''}`;
   closeEditorView();
   renderJobs();renderCompany();renderPublish();loadImages();resetIdle();
 }
@@ -311,6 +377,8 @@ async function saveJob(operation){
     if(await save('vacantes',next,`GCS empleos: eliminar vacante ${editingId}`)){closeEditorView();}
     return;
   }
+  const locationError=territoryError($('jobForm'),true);
+  if(locationError){setErrors('fieldErrors',[locationError]);return;}
   if(operation==='publish'||operation==='reactivate'){
     if(!$('channelsConfirmed').checked){setErrors('fieldErrors',['Marca la casilla de confirmación indicando que los canales de postulación funcionan.']);return;}
     if(!confirm(operation==='publish'?`¿Publicar la convocatoria ${job.id} con la fecha original indicada?`:`¿Reactivar la convocatoria ${job.id} conservando su fecha original?`))return;
@@ -331,7 +399,7 @@ async function saveJob(operation){
 function duplicateJob(){
   if(!leaveEditor())return;
   const original=collectJob();editingId=null;isNew=true;
-  const copy={...original,id:'',slug:'',status:'draft',datePosted:null,validThrough:null,updatedAt:null};
+  const copy={...original,...nextIdentity(original.title),status:'draft',datePosted:null,validThrough:null,updatedAt:null};
   $('editorTitle').textContent='Duplicar como nueva convocatoria';
   populateJob(copy);
   setStatus('Asigna un ID y un slug nuevos. Selecciona la fecha real antes de publicar.','info');
@@ -402,6 +470,8 @@ function previewJob(){
 }
 
 async function saveCompany(){
+  const locationError=territoryError($('companyForm'));
+  if(locationError){setErrors('companyErrors',[locationError]);return;}
   let candidate=collectCompany();const file=$('logoUpload').files[0];
   if(file){if(!confirm('¿Subir esta imagen autorizada al repositorio y usarla como logo?'))return;
     try{setBusy(true);const result=await api.uploadImage(file);candidate.organization.logoPath=result.path;const select=$('companyForm').elements.namedItem('logoPath');select.add(new Option(result.path.split('/').at(-1),result.path));select.value=result.path;$('logoUpload').value='';updateLogoPreview();setStatus('Imagen subida. Guardando su referencia…','info');}catch(error){setStatus(errorText(error),'error');return;}finally{setBusy(false);}}
@@ -444,7 +514,6 @@ async function refreshRuns(){
 }
 
 async function start(){
-  $('repoIdentity').textContent=BUILD.mode==='mock'?'Simulación local · sin credenciales':`${BUILD.owner}/${BUILD.repo} · rama ${BUILD.branch}`;
   $('mockHint').hidden=BUILD.mode!=='mock';
   if(BUILD.mode==='mock'){$('tokenLabel').hidden=true;$('token').hidden=true;$('token').required=false;$('loginButton').textContent='Ingresar a simulación';}
   api=BUILD.mode==='mock'?await import('./mock-api.js'):await import('./github-api.js');
@@ -457,10 +526,12 @@ async function start(){
   $('cancelEdit').addEventListener('click',()=>{if(leaveEditor())closeEditorView();});
   $('searchJobs').addEventListener('input',renderJobs);$('filterJobs').addEventListener('change',renderJobs);
 
-  $('generateSlug').addEventListener('click',()=>{
-    const title=formValue($('jobForm'),'title').trim();
-    if(title){setValue($('jobForm'),'slug',slugify(title));updateInheritance();}
+  $('jobForm').elements.namedItem('title').addEventListener('input',()=>{
+    if(isNew){const f=$('jobForm');setValue(f,'slug',`${slugify(formValue(f,'title'))||'convocatoria'}-${formValue(f,'id').toLowerCase()}`);updateInheritance();}
   });
+  for(const [form,inherit] of [[$('jobForm'),true],[$('companyForm'),false]]){
+    for(const field of ['addressRegion','municipality'])form.elements.namedItem(field).addEventListener('change',()=>territoryChanged(form,field,inherit));
+  }
   $('setTodayDate').addEventListener('click',()=>{
     setValue($('jobForm'),'datePostedDate',todayLocalDate());
     updateInheritance();

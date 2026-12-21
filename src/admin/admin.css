@@ -251,6 +251,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .editor-badges { display: flex; flex-wrap: wrap; gap: .45rem; }
 
 form label { display: grid; gap: .35rem; font-size: .88rem; font-weight: 650; color: #1b2820; }
+.list-field { display: grid; gap: .35rem; font-size: .88rem; font-weight: 650; color: #1b2820; }
 .field-group { display: grid; gap: .35rem; align-content: start; }
 .field-group > label { font-size: .88rem; font-weight: 650; color: #1b2820; }
 
@@ -265,13 +266,18 @@ input, select, textarea {
 }
 input:focus, select:focus, textarea:focus { border-color: var(--deep-green); }
 input:disabled, input[readonly] { background: #f1f5f2; color: #546459; }
-textarea { resize: vertical; }
+textarea { resize: vertical; max-width: 100%; }
 
 .inline-control { display: flex; gap: .5rem; align-items: center; }
 .inline-control input { flex: 1; min-width: 0; }
 .datetime-control { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(120px, .7fr) auto; gap: .5rem; align-items: center; }
 
-.grid { display: grid; gap: 1rem; margin-bottom: 1rem; }
+.grid { display: grid; gap: 1rem; margin-bottom: 1rem; align-items: start; }
+.grid > *, .grid.two > * { min-width: 0; }
+.list-editor { display: grid; gap: .6rem; }
+.list-rows { display: grid; gap: .5rem; }
+.list-row { display: flex; gap: .5rem; align-items: center; min-width: 0; }
+.list-row input { min-width: 0; flex: 1; }
 .grid:last-child { margin-bottom: 0; }
 .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .full { grid-column: 1 / -1; }

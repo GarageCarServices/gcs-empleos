@@ -30,7 +30,6 @@
       <div class="card login-card">
         <p class="eyebrow">Acceso administrativo</p>
         <h1 id="loginTitle">Gestionar vacantes</h1>
-        <p id="repoIdentity" class="repo-pill">Repositorio pendiente de configurar</p>
         <form id="loginForm">
           <label id="tokenLabel" for="token">Token personal de GitHub</label>
           <input id="token" name="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required>
@@ -47,7 +46,6 @@
         <div>
           <p class="eyebrow">Panel de control</p>
           <h1>Empleos</h1>
-          <p id="sessionIdentity" class="session-meta"></p>
         </div>
         <p id="globalStatus" class="status-banner" role="status" aria-live="polite" hidden></p>
       </div>
@@ -114,18 +112,17 @@
           <form id="jobForm" novalidate>
             <fieldset class="form-card">
               <legend>1. Identificación y fechas de vigencia</legend>
-              <p class="fieldset-help">Define un identificador único y la URL permanente de esta convocatoria. Usa los selectores de calendario y hora para evitar errores de formato.</p>
+              <p class="fieldset-help">El código y la URL se crean automáticamente y permanecen ligados a esta convocatoria.</p>
               <div class="grid two">
                 <label>ID de convocatoria
-                  <input name="id" required placeholder="Ej. GCS-MEC-002">
-                  <span class="field-hint">Mayúsculas, números y guiones. No se puede cambiar después de crear.</span>
+                  <input name="id" required readonly>
+                  <span class="field-hint">Generado automáticamente. No se puede cambiar.</span>
                 </label>
                 <label>Slug de URL
                   <div class="inline-control">
-                    <input name="slug" required placeholder="Ej. mecanico-automotriz-2">
-                    <button id="generateSlug" type="button" class="secondary small-btn">Generar</button>
+                    <input name="slug" required readonly>
                   </div>
-                  <span class="field-hint">Se usa en /vacantes/slug/. Solo minúsculas, números y guiones.</span>
+                  <span class="field-hint">Se genera a partir del título y el código. No se puede cambiar.</span>
                 </label>
                 <label class="full">Título del puesto
                   <input name="title" required placeholder="Ej. Mecánico automotriz">
@@ -174,9 +171,9 @@
                 <label>Descripción resumida
                   <textarea name="summary" rows="3" placeholder="Describe brevemente el objetivo del puesto y qué busca el taller…"></textarea>
                 </label>
-                <label>Funciones principales (una por línea)
+                <div class="list-field"><span>Funciones principales</span>
                   <textarea name="responsibilities" rows="5" placeholder="Mantenimiento preventivo y correctivo&#10;Diagnóstico de fallas mecánicas"></textarea>
-                </label>
+                </div>
               </div>
               <div class="grid two">
                 <label>Estudios requeridos
@@ -187,30 +184,31 @@
                 </label>
               </div>
               <div class="grid">
-                <label>Habilidades y competencias (una por línea)
+                <div class="list-field"><span>Habilidades y competencias</span>
                   <textarea name="skills" rows="3"></textarea>
-                </label>
+                </div>
                 <label>Horario / jornada
                   <textarea name="schedule" rows="2" placeholder="Ej. Lunes a viernes de 8:00 a. m. a 5:00 p. m., sábados mediodía"></textarea>
                 </label>
               </div>
               <div class="grid two">
-                <label>Condiciones laborales (una por línea)
+                <div class="list-field"><span>Condiciones laborales</span>
                   <textarea name="conditions" rows="3"></textarea>
-                </label>
-                <label>Prestaciones y beneficios (una por línea)
+                </div>
+                <div class="list-field"><span>Prestaciones y beneficios</span>
                   <textarea name="benefits" rows="3"></textarea>
-                </label>
+                </div>
               </div>
             </fieldset>
 
             <fieldset class="form-card">
               <legend>3. Ubicación de la plaza</legend>
-              <p class="fieldset-help">Deja vacío cualquier campo para heredar automáticamente la ubicación general de la empresa.</p>
+              <p class="fieldset-help">Selecciona un departamento, municipio y distrito de El Salvador. Si no seleccionas una ubicación propia, se usa la de la empresa.</p>
               <div class="grid two">
-                <label>Localidad / municipio<input name="addressLocality" placeholder="Heredado"></label>
-                <label>Departamento<input name="addressRegion" placeholder="Heredado"></label>
-                <label>País (ISO)<input name="addressCountry" placeholder="SV"></label>
+                <label>Departamento<select name="addressRegion" data-territory="job"></select></label>
+                <label>Municipio<select name="municipality" data-territory="job"></select></label>
+                <label>Distrito<select name="addressLocality" data-territory="job"></select></label>
+                <label>País<input value="El Salvador" disabled></label>
                 <label>Dirección pública<input name="streetAddress" placeholder="Opcional"></label>
                 <label>Código postal<input name="postalCode" placeholder="Opcional"></label>
               </div>
@@ -342,9 +340,10 @@
           <fieldset class="form-card">
             <legend>Ubicación predeterminada</legend>
             <div class="grid two">
-              <label>Localidad / municipio<input name="addressLocality"></label>
-              <label>Departamento<input name="addressRegion"></label>
-              <label>País (ISO)<input name="addressCountry"></label>
+              <label>Departamento<select name="addressRegion" data-territory="company"></select></label>
+              <label>Municipio<select name="municipality" data-territory="company"></select></label>
+              <label>Distrito<select name="addressLocality" data-territory="company"></select></label>
+              <label>País<input value="El Salvador" disabled></label>
               <label>Dirección pública<input name="streetAddress"></label>
               <label>Código postal<input name="postalCode"></label>
               <label>Correo público<input name="email" type="email"></label>
