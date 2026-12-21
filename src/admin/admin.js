@@ -94,10 +94,12 @@ function buildAiPrompt(job){
   return `Tarea: preparar los datos de una vacante de Garage Car Services (GCS), en El Salvador, para importarlos al panel administrativo.
 
 SALIDA OBLIGATORIA
-- Crea y adjunta un archivo descargable llamado vacante-gcs.json cuyo contenido sea el objeto JSON indicado abajo.
+- ENTREGA PRINCIPAL: crea un archivo real y adjúntalo como archivo descargable con el nombre exacto vacante-gcs.json. No te limites a mostrar el JSON en el mensaje ni a decir que el archivo está listo: genera el adjunto para descargar.
+- El adjunto debe contener el objeto JSON completo indicado abajo. No incluyas dentro del archivo comentarios, Markdown, explicaciones ni texto fuera del objeto.
 - El archivo debe contener solo JSON estándar UTF-8, sin comentarios, sin coma final, sin Markdown y sin texto explicativo.
 - No antepongas barras invertidas a comillas o saltos de línea. No uses entidades HTML como &#x20;, &quot; o similares.
-- Si la plataforma no permite adjuntar archivos, entrega como única alternativa el objeto JSON crudo, sin bloque Markdown ni texto alrededor, para poder guardarlo manualmente con el nombre vacante-gcs.json.
+- Antes de responder, comprueba que el adjunto tenga extensión .json, nombre vacante-gcs.json y que su contenido se pueda interpretar como un único objeto JSON válido.
+- Solo si la plataforma no ofrece ninguna forma de adjuntar/crear un archivo descargable, entrega como única alternativa el objeto JSON crudo, sin bloque Markdown ni texto alrededor, y aclara brevemente que la plataforma no permitió adjuntar el archivo.
 - Usa JSON estándar UTF-8: comillas dobles, sin comentarios, sin coma final y con saltos de línea normales.
 - El archivo debe poder leerse directamente con JSON.parse().
 
@@ -109,10 +111,10 @@ ${JSON.stringify(reference,null,2)}
 Este ejemplo enseña el nivel de concreción, el tono profesional y cómo separar resumen, funciones, estudios, experiencia y habilidades. Es únicamente una referencia de formato: no copies su título, resumen, funciones, estudios, experiencia, habilidades ni ningún otro dato a la nueva vacante. Para la nueva plaza utiliza solo los datos confirmados por el administrador. Si no hay información explícita para un campo, conserva null o [].
 
 REGLAS DE CONTENIDO
-1. Conserva exactamente title y summary. No cambies el nombre del puesto, no amplíes ni reescribas el resumen.
+1. Conserva exactamente title. Mejora la redacción de summary: ordénala, corrige gramática y ortografía, elimina repeticiones y exprésala de forma clara, profesional y atractiva para postulantes. Mantén todos los hechos y responsabilidades que sí aparecen en el texto original. No agregues funciones, requisitos, prestaciones, beneficios, promesas ni condiciones que no estén confirmados. El resumen debe quedar como un párrafo conciso y completo, no una copia literal si puede redactarse mejor.
 2. Copia salary exactamente, incluyendo decimales, límites y período. No redondees, conviertas moneda, recalcules ni agregues un valor distinto.
-3. Puedes dividir el summary en responsabilidades breves con verbos de acción solo cuando cada tarea esté claramente expresada en ese texto. No agregues tareas implícitas por el nombre del puesto.
-4. Solo completa education, experience, skills, schedule, conditions y benefits si esos datos aparecen de forma explícita en los datos confirmados por el administrador. No tomes ninguno de esos datos del ejemplo de referencia.
+3. Puedes dividir la información del summary en responsabilidades breves con verbos de acción solo cuando cada tarea esté claramente expresada en ese texto. No agregues tareas implícitas por el nombre del puesto.
+4. Solo completa education, experience, skills, schedule, conditions y benefits si esos datos aparecen de forma explícita en los datos confirmados por el administrador. No deduzcas habilidades de las funciones ni tomes datos del ejemplo de referencia.
 5. Para cualquier dato que no esté confirmado en los datos de entrada, usa null. Para listas sin información explícita usa []. Nunca conviertas una suposición en un dato.
 6. No deduzcas nivel de estudios, años de experiencia, horario, jornada, cantidad de plazas, fecha de cierre, dirección ni modalidad.
 7. La ubicación no está confirmada por estos datos: deja todos sus campos en null. No asumas Soyapango ni otra localidad por la ubicación general de la empresa ni por el ejemplo.
@@ -121,6 +123,7 @@ REGLAS DE CONTENIDO
 10. employmentType solo admite FULL_TIME, PART_TIME, CONTRACTOR, TEMPORARY, INTERN, VOLUNTEER, PER_DIEM u OTHER. Si no se indicó explícitamente, usa null.
 11. salary debe mantener la estructura recibida: importe único con value, o rango con minValue y maxValue; unitText debe conservarse.
 12. Redacta cada responsabilidad como una acción concreta y evita repetir la misma tarea con palabras distintas. No agregues frases promocionales ni afirmaciones genéricas sobre prestaciones o estabilidad.
+13. El ejemplo de referencia sirve exclusivamente para mostrar calidad de estructura y claridad. La nueva descripción sí debe mejorarse; no la copies literalmente ni uses el ejemplo para completar datos faltantes.
 
 Devuelve exactamente estas claves y tipos:
 {
@@ -316,6 +319,7 @@ function updateInheritance(){
 function openJob(id){
   if(!leaveEditor())return;
   editingId=id;isNew=id===null;
+  if(isNew)$('promptTools').hidden=false;
   const job=id===null?{...jobBase(),...nextIdentity()}:docs.vacantes.jobs.find(j=>j.id===id);
   if(!job)return;
   $('editorTitle').textContent=id===null?'Nueva vacante':job.title;
@@ -491,6 +495,7 @@ async function importJobJson(){
     const job=parseImportedJob(JSON.parse(content));
     if(!leaveEditor())return;
     editingId=null;isNew=true;populateJob(job);
+    $('promptTools').hidden=true;
     $('editorTitle').textContent=`Revisar borrador: ${job.title||'Vacante importada'}`;
     $('jobError').hidden=false;$('jobError').textContent='Archivo válido. Revisa los campos, la ubicación y los canales antes de guardar el borrador.';
     $('importStatus').textContent='JSON válido y cargado como borrador. Aún no se ha guardado.';
