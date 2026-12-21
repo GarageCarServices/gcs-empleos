@@ -77,77 +77,62 @@ function territoryError(form,inherit=false){
   return null;
 }
 function buildAiPrompt(job){
-  const salary=job.salary?.value!=null?{currency:'USD',unitText:job.salary.unitText,value:job.salary.value}:{currency:'USD',unitText:job.salary.unitText,minValue:job.salary.minValue,maxValue:job.salary.maxValue};
-  const facts={title:job.title,summary:job.summary,salary};
+  const salary=job.salary.value!=null
+    ?{currency:'USD',unitText:job.salary.unitText,value:job.salary.value}
+    :{currency:'USD',unitText:job.salary.unitText,minValue:job.salary.minValue,maxValue:job.salary.maxValue};
+  const confirmed={title:job.title,initialDescription:job.summary,salary};
   const reference={
     title:'Mecánico automotriz',
-    summary:'Apoyo en mantenimiento preventivo y correctivo, diagnóstico y reparación de vehículos, con trabajo ordenado y atención de calidad a los clientes.',
+    summary:'GCS busca a una persona para apoyar el mantenimiento, diagnóstico y reparación de vehículos, con atención cuidadosa al cliente.',
     responsibilities:[
-      'Realizar trabajos de mecánica general y mantenimiento automotriz.',
-      'Ejecutar revisiones, diagnósticos y reparaciones de acuerdo con el servicio requerido.',
-      'Mantener orden y limpieza en su área de trabajo.'
+      'Realizar mantenimiento preventivo y correctivo de vehículos.',
+      'Diagnosticar fallas y efectuar reparaciones según el servicio requerido.',
+      'Mantener ordenada y limpia su área de trabajo.'
     ],
     education:'Bachillerato o Técnico en mecánica automotriz.',
-    experience:'Conocimientos y experiencia práctica en mecánica automotriz de al menos un año.',
-    skills:['Responsabilidad y puntualidad.','Capacidad para identificar y solucionar problemas mecánicos.','Compromiso con la calidad del trabajo realizado.']
+    experience:'Experiencia práctica en mecánica automotriz de al menos un año.',
+    skills:['Diagnóstico de fallas mecánicas.','Trabajo en equipo.','Atención al cliente.']
   };
-  return `Tarea: preparar los datos de una vacante de Garage Car Services (GCS), en El Salvador, para importarlos al panel administrativo.
+  const shape={
+    title:job.title,openings:null,employmentType:null,summary:job.summary,
+    responsibilities:[],education:null,experience:null,skills:[],schedule:null,
+    conditions:[],benefits:[],salary,validThrough:null,
+    location:{addressRegion:null,municipality:null,addressLocality:null,streetAddress:null,postalCode:null},
+    application:{formEnabled:null,formUrl:null,whatsappEnabled:null,whatsappNumber:null,whatsappMessage:null},
+    directApply:null
+  };
+  return `Actúa como asesor de reclutamiento de Garage Car Services (GCS) en El Salvador. Necesito crear una vacante bien redactada y recibir al final un archivo JSON descargable para importarlo en el panel de empleos. Trabajaremos mediante conversación. No generes el archivo en tu primera respuesta.
 
-SALIDA OBLIGATORIA
-- ENTREGA PRINCIPAL: crea un archivo real y adjúntalo como archivo descargable con el nombre exacto vacante-gcs.json. No te limites a mostrar el JSON en el mensaje ni a decir que el archivo está listo: genera el adjunto para descargar.
-- El adjunto debe contener el objeto JSON completo indicado abajo. No incluyas dentro del archivo comentarios, Markdown, explicaciones ni texto fuera del objeto.
-- El archivo debe contener solo JSON estándar UTF-8, sin comentarios, sin coma final, sin Markdown y sin texto explicativo.
-- No antepongas barras invertidas a comillas o saltos de línea. No uses entidades HTML como &#x20;, &quot; o similares.
-- Antes de responder, comprueba que el adjunto tenga extensión .json, nombre vacante-gcs.json y que su contenido se pueda interpretar como un único objeto JSON válido.
-- Solo si la plataforma no ofrece ninguna forma de adjuntar/crear un archivo descargable, entrega como única alternativa el objeto JSON crudo, sin bloque Markdown ni texto alrededor, y aclara brevemente que la plataforma no permitió adjuntar el archivo.
-- Usa JSON estándar UTF-8: comillas dobles, sin comentarios, sin coma final y con saltos de línea normales.
-- El archivo debe poder leerse directamente con JSON.parse().
+INFORMACIÓN INICIAL CONFIRMADA
+${JSON.stringify(confirmed,null,2)}
+El título y el salario son datos fijos: conserva exactamente el nombre, los importes, los decimales, la moneda USD y el período. initialDescription es un borrador de contenido, no una redacción final. Puedes mejorar su gramática, claridad, orden y estilo sin perder hechos ni introducir afirmaciones falsas.
 
-DATOS CONFIRMADOS POR EL ADMINISTRADOR
-${JSON.stringify(facts,null,2)}
-
-REFERENCIA DE ESTRUCTURA Y REDACCIÓN (VACANTE ACTUAL DE GCS)
+REFERENCIA DE ESTILO (EXTRACTO ADAPTADO DE LA VACANTE ACTUAL)
 ${JSON.stringify(reference,null,2)}
-Este ejemplo enseña el nivel de concreción, el tono profesional y cómo separar resumen, funciones, estudios, experiencia y habilidades. Es únicamente una referencia de formato: no copies su título, resumen, funciones, estudios, experiencia, habilidades ni ningún otro dato a la nueva vacante. Para la nueva plaza utiliza solo los datos confirmados por el administrador. Si no hay información explícita para un campo, conserva null o [].
+Úsala solo para apreciar estructura, tono y nivel de detalle. No copies sus requisitos, tareas ni condiciones a esta nueva plaza.
 
-REGLAS DE CONTENIDO
-1. Conserva exactamente title. Mejora la redacción de summary: ordénala, corrige gramática y ortografía, elimina repeticiones y exprésala de forma clara, profesional y atractiva para postulantes. Mantén todos los hechos y responsabilidades que sí aparecen en el texto original. No agregues funciones, requisitos, prestaciones, beneficios, promesas ni condiciones que no estén confirmados. El resumen debe quedar como un párrafo conciso y completo, no una copia literal si puede redactarse mejor.
-2. Copia salary exactamente, incluyendo decimales, límites y período. No redondees, conviertas moneda, recalcules ni agregues un valor distinto.
-3. Puedes dividir la información del summary en responsabilidades breves con verbos de acción solo cuando cada tarea esté claramente expresada en ese texto. No agregues tareas implícitas por el nombre del puesto.
-4. Solo completa education, experience, skills, schedule, conditions y benefits si esos datos aparecen de forma explícita en los datos confirmados por el administrador. No deduzcas habilidades de las funciones ni tomes datos del ejemplo de referencia.
-5. Para cualquier dato que no esté confirmado en los datos de entrada, usa null. Para listas sin información explícita usa []. Nunca conviertas una suposición en un dato.
-6. No deduzcas nivel de estudios, años de experiencia, horario, jornada, cantidad de plazas, fecha de cierre, dirección ni modalidad.
-7. La ubicación no está confirmada por estos datos: deja todos sus campos en null. No asumas Soyapango ni otra localidad por la ubicación general de la empresa ni por el ejemplo.
-8. No inventes enlaces, formulario, teléfono de WhatsApp ni mensaje. Mantén los campos de application en null.
-9. El panel asigna id, slug, status, datePosted y updatedAt. No incluyas esos campos.
-10. employmentType solo admite FULL_TIME, PART_TIME, CONTRACTOR, TEMPORARY, INTERN, VOLUNTEER, PER_DIEM u OTHER. Si no se indicó explícitamente, usa null.
-11. salary debe mantener la estructura recibida: importe único con value, o rango con minValue y maxValue; unitText debe conservarse.
-12. Redacta cada responsabilidad como una acción concreta y evita repetir la misma tarea con palabras distintas. No agregues frases promocionales ni afirmaciones genéricas sobre prestaciones o estabilidad.
-13. El ejemplo de referencia sirve exclusivamente para mostrar calidad de estructura y claridad. La nueva descripción sí debe mejorarse; no la copies literalmente ni uses el ejemplo para completar datos faltantes.
+ETAPA 1 — CONVERSAR Y PROPONER
+En tu primera respuesta haz preguntas concretas y agrupadas, hasta seis, sobre lo necesario para completar bien la oferta: funciones y alcance; estudios, experiencia y habilidades; horario, tipo de jornada y número de plazas; ubicación exacta de la plaza; condiciones y prestaciones; fecha de cierre y canales de postulación. Omite preguntas respondidas por la información inicial. Ofrece propuestas razonables de requisitos, habilidades, responsabilidades y condiciones para que la persona las evalúe; rotúlalas claramente como «propuesta para confirmar». Las condiciones y prestaciones son compromisos del empleador: consúltalas y no las incluyas en el archivo hasta que la persona las confirme. La persona puede aceptar, corregir o dejar un dato pendiente. No presentes una propuesta como hecho confirmado.
 
-Devuelve exactamente estas claves y tipos:
-{
-  "title": "texto",
-  "openings": null,
-  "employmentType": null,
-  "summary": "texto",
-  "responsibilities": [],
-  "education": null,
-  "experience": null,
-  "skills": [],
-  "schedule": null,
-  "conditions": [],
-  "benefits": [],
-  "salary": {"currency": "USD", "unitText": "MONTH", "minValue": 0, "maxValue": 0},
-  "validThrough": null,
-  "location": {"addressRegion": null, "municipality": null, "addressLocality": null, "streetAddress": null, "postalCode": null},
-  "application": {"formEnabled": null, "formUrl": null, "whatsappEnabled": null, "whatsappNumber": null, "whatsappMessage": null},
-  "directApply": null
+ETAPA 2 — REVISIÓN
+Con las respuestas, redacta un resumen mejorado y organiza funciones, estudios, experiencia, habilidades, horario, condiciones y beneficios en campos separados. Muestra una vista previa legible, distingue los datos confirmados de los pendientes y pide aprobación explícita. Si hay ambigüedad importante, pregunta de nuevo. Si la persona dice que algo queda pendiente, usa null o [] para ese campo. Incluye condiciones, prestaciones y otros compromisos únicamente si la persona los confirmó. Nunca inventes dirección, salario, enlaces, teléfonos ni fecha de cierre. El salario debe seguir exactamente igual al recibido.
+
+ETAPA 3 — ARCHIVO DESCARGABLE
+Solo cuando la persona apruebe la vista previa, crea un archivo real llamado vacante-gcs.json y adjúntalo para descarga mediante la capacidad de archivos de ChatGPT. No sustituyas el archivo por un bloque de código, un enlace ficticio ni una afirmación de que ya existe. Su contenido debe ser exclusivamente un objeto JSON UTF-8 válido. Comprueba que se pueda analizar como JSON antes de entregarlo. Si no tienes capacidad de adjuntar archivos en esta conversación, dilo claramente y ofrece el JSON crudo para que la persona lo guarde manualmente.
+
+CONTRATO PARA EL ARCHIVO
+La siguiente estructura tiene los datos iniciales reales y valores vacíos que completarás únicamente con lo aprobado en la conversación:
+${JSON.stringify(shape,null,2)}
+Conserva exactamente estas claves y sus tipos. title debe quedar igual. Reescribe summary con la versión mejorada aprobada. responsibilities, skills, conditions y benefits son arreglos de frases independientes. education, experience y schedule son textos o null. openings es entero positivo o null. employmentType puede ser FULL_TIME, PART_TIME, CONTRACTOR, TEMPORARY, INTERN, VOLUNTEER, PER_DIEM, OTHER o null. validThrough es una fecha y hora ISO 8601 con zona -06:00 o null. En location, addressRegion es departamento, municipality es municipio vigente y addressLocality es distrito; confirma que coincidan entre sí o deja los tres en null. Deja los campos application en null si se usarán los canales generales del portal. directApply permanece en null salvo confirmación específica. No incluyas id, slug, status, datePosted ni updatedAt: el panel los genera.
+
+Primero inicia la ETAPA 1: pregunta y propone. Espera mis respuestas antes de preparar la vista previa y espera mi aprobación antes de crear el archivo descargable.`;
 }
-
-El objeto de arriba solo muestra la forma. Sustituye title, summary y salary por los datos confirmados exactos. Si salary es importe único, usa value y elimina minValue y maxValue. No incluyas ningún campo adicional.`;
+function promptReady(job){
+  const form=$('jobForm'),mode=formValue(form,'salaryMode');
+  const positive=name=>{const value=formValue(form,name);return value.trim()!==''&&Number.isFinite(Number(value))&&Number(value)>0;};
+  const salaryReady=mode==='value'?positive('salaryValue'):mode==='range'&&positive('salaryMin')&&positive('salaryMax')&&Number(formValue(form,'salaryMin'))<=Number(formValue(form,'salaryMax'));
+  return Boolean(job.title.trim()&&job.summary?.trim()&&salaryReady);
 }
-function promptReady(job){return Boolean(job.title.trim()&&job.summary?.trim()&&job.salary&&(job.salary.value!=null||job.salary.minValue!=null&&job.salary.maxValue!=null));}
 function updatePromptAction(){ $('generatePrompt').disabled=!promptReady(collectJob()); }
 function parseImportedJob(data){
   if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('El archivo debe contener un objeto JSON.');
