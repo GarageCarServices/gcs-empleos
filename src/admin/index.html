@@ -109,6 +109,21 @@
 
           <p id="jobError" class="errors" role="alert" hidden></p>
 
+          <section class="import-tools" aria-labelledby="importTitle">
+            <div><h3 id="importTitle">Crear desde archivo JSON</h3><p>Importa una estructura de vacante generada con el prompt del panel. Se revisa antes de guardarse.</p></div>
+            <label>Archivo JSON<input id="jobJsonFile" type="file" accept=".json,application/json"></label>
+            <button id="importJobJson" type="button" class="secondary">Validar y cargar archivo</button>
+            <p id="importStatus" class="field-hint" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="prompt-tools" aria-labelledby="promptTitle">
+            <h3 id="promptTitle">Preparar prompt para completar la vacante con IA</h3>
+            <p>Completa el título, el resumen y el salario publicable. El prompt llevará esos datos y pedirá únicamente la información faltante.</p>
+            <button id="generatePrompt" type="button" class="secondary" disabled>Generar prompt</button>
+            <label id="promptOutputWrap" hidden>Prompt generado<textarea id="promptOutput" rows="12" readonly></textarea></label>
+            <button id="copyPrompt" type="button" class="secondary" hidden>Copiar prompt</button>
+          </section>
+
           <form id="jobForm" novalidate>
             <fieldset class="form-card">
               <legend>1. Identificación y fechas de vigencia</legend>

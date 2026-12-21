@@ -76,6 +76,55 @@ function territoryError(form,inherit=false){
   if(!region || !municipality || !district || !territorio[region]?.[municipality]?.includes(district))return 'Selecciona un departamento, municipio y distrito válidos de El Salvador.';
   return null;
 }
+function buildAiPrompt(job){
+  const salary=job.salary?.value!=null?{currency:'USD',unitText:job.salary.unitText,value:job.salary.value}:{currency:'USD',unitText:job.salary.unitText,minValue:job.salary.minValue,maxValue:job.salary.maxValue};
+  return `Actúa como asistente de reclutamiento para Garage Car Services, taller ubicado en Soyapango, El Salvador.
+
+Devuelve únicamente un objeto JSON válido, sin Markdown ni explicaciones. No inventes datos. Usa null cuando falte información confirmada. El panel generará el ID, el slug y la fecha de publicación.
+
+Datos confirmados que debes conservar:
+${JSON.stringify({title:job.title,summary:job.summary,salary},null,2)}
+
+Completa esta estructura con información real proporcionada en el contexto. Las funciones, habilidades, condiciones y prestaciones deben ser arreglos de frases, no texto separado por líneas.
+{
+  "title": ${JSON.stringify(job.title)},
+  "openings": null,
+  "employmentType": null,
+  "summary": ${JSON.stringify(job.summary)},
+  "responsibilities": [],
+  "education": null,
+  "experience": null,
+  "skills": [],
+  "schedule": null,
+  "conditions": [],
+  "benefits": [],
+  "salary": ${JSON.stringify(salary)},
+  "validThrough": null,
+  "location": {"addressRegion": null, "municipality": null, "addressLocality": null, "streetAddress": null, "postalCode": null},
+  "application": {"formEnabled": null, "formUrl": null, "whatsappEnabled": null, "whatsappNumber": null, "whatsappMessage": null},
+  "directApply": null
+}
+
+Reglas: employmentType solo puede ser FULL_TIME, PART_TIME, CONTRACTOR, TEMPORARY, INTERN, VOLUNTEER, PER_DIEM u OTHER. En location, addressRegion es departamento, municipality es uno de los 44 municipios vigentes y addressLocality es uno de sus distritos; si no se confirmó la ubicación, déjalos en null. salary debe conservar exactamente el valor o rango y período indicados. No agregues status, id, slug, datePosted ni updatedAt.`;
+}
+function promptReady(job){return Boolean(job.title.trim()&&job.summary?.trim()&&job.salary&&(job.salary.value!=null||job.salary.minValue!=null&&job.salary.maxValue!=null));}
+function updatePromptAction(){ $('generatePrompt').disabled=!promptReady(collectJob()); }
+function parseImportedJob(data){
+  if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('El archivo debe contener un objeto JSON.');
+  const allowed=['title','openings','employmentType','summary','responsibilities','education','experience','skills','schedule','conditions','benefits','salary','validThrough','location','application','directApply'];
+  const extra=Object.keys(data).filter(key=>!allowed.includes(key));
+  if(extra.length)throw new Error(`Campos no admitidos: ${extra.join(', ')}`);
+  const job={...jobBase(),...data,...nextIdentity(data.title||''),status:'draft',updatedAt:nowLocal()};
+  if(data.salary&&typeof data.salary==='object')job.salary={currency:'USD',...data.salary};
+  if(data.location&&typeof data.location==='object'){
+    const region=data.location.addressRegion,municipality=data.location.municipality,district=data.location.addressLocality;
+    if(region||municipality||district){if(!region||!municipality||!district||!territorio[region]?.[municipality]?.includes(district))throw new Error('La ubicación debe incluir un departamento, municipio y distrito compatibles del catálogo.');}
+    job.location={...data.location,addressCountry:'SV'};delete job.location.municipality;
+  }
+  const errors=validateAll(docs.empresa,docs.configuracion,{schemaVersion:1,jobs:[job]},{preview:true});
+  if(errors.length)throw new Error(errors.map(item=>`${item.path}: ${item.message}`).join('\n'));
+  return job;
+}
 
 function setStatus(message,tone='info'){
   for(const id of ['globalStatus','loginStatus']){
@@ -224,6 +273,7 @@ function updateInheritance(){
   const waText=`WhatsApp: ${app.whatsappEnabled?'habilitado':'deshabilitado'} (${job.application.whatsappEnabled===null?'heredado':'propio'}, ${app.whatsappNumber?'número configurado':'sin número'})`;
   $('applicationInheritance').textContent=`${formText} · ${waText}.`;
   updateDirtyIndicator();
+  updatePromptAction();
 }
 
 function openJob(id){
@@ -396,6 +446,21 @@ async function saveJob(operation){
   }
 }
 
+async function importJobJson(){
+  const file=$('jobJsonFile').files[0];
+  if(!file){$('importStatus').textContent='Selecciona un archivo JSON.';return;}
+  try{
+    const content=await file.text();
+    const job=parseImportedJob(JSON.parse(content));
+    if(!leaveEditor())return;
+    editingId=null;isNew=true;populateJob(job);
+    $('editorTitle').textContent=`Revisar borrador: ${job.title||'Vacante importada'}`;
+    $('jobError').hidden=false;$('jobError').textContent='Archivo válido. Revisa los campos, la ubicación y los canales antes de guardar el borrador.';
+    $('importStatus').textContent='JSON válido y cargado como borrador. Aún no se ha guardado.';
+    window.scrollTo({top:$('editor').offsetTop,behavior:'smooth'});
+  }catch(error){$('importStatus').textContent=`No se pudo importar: ${error.message}`;}
+}
+
 function duplicateJob(){
   if(!leaveEditor())return;
   const original=collectJob();editingId=null;isNew=true;
@@ -529,6 +594,8 @@ async function start(){
   $('jobForm').elements.namedItem('title').addEventListener('input',()=>{
     if(isNew){const f=$('jobForm');setValue(f,'slug',`${slugify(formValue(f,'title'))||'convocatoria'}-${formValue(f,'id').toLowerCase()}`);updateInheritance();}
   });
+  for(const name of ['summary','salaryValue','salaryMin','salaryMax'])$('jobForm').elements.namedItem(name).addEventListener('input',updateInheritance);
+  $('jobForm').elements.namedItem('salaryMode').addEventListener('change',()=>{updateSalaryVisibility();updateInheritance();});
   for(const [form,inherit] of [[$('jobForm'),true],[$('companyForm'),false]]){
     for(const field of ['addressRegion','municipality'])form.elements.namedItem(field).addEventListener('change',()=>territoryChanged(form,field,inherit));
   }
@@ -545,9 +612,17 @@ async function start(){
     setValue($('jobForm'),'validThroughTime','');
     updateInheritance();
   });
-  $('jobForm').elements.namedItem('salaryMode').addEventListener('change',()=>{updateSalaryVisibility();updateInheritance();});
   $('jobForm').addEventListener('input',updateInheritance);
   $('jobForm').addEventListener('change',updateInheritance);
+  $('importJobJson').addEventListener('click',importJobJson);
+  $('generatePrompt').addEventListener('click',()=>{
+    const job=collectJob();if(!promptReady(job))return;
+    $('promptOutput').value=buildAiPrompt(job);$('promptOutputWrap').hidden=false;$('copyPrompt').hidden=false;
+  });
+  $('copyPrompt').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText($('promptOutput').value);setStatus('Prompt copiado.','success');}
+    catch{$('promptOutput').focus();$('promptOutput').select();setStatus('No se pudo copiar automáticamente. El prompt quedó seleccionado para copiarlo manualmente.','warn');}
+  });
   $('companyForm').elements.namedItem('logoPath').addEventListener('change',updateLogoPreview);
 
   $('saveDraft').addEventListener('click',()=>saveJob('save'));$('publishJob').addEventListener('click',()=>saveJob('publish'));$('closeJob').addEventListener('click',()=>saveJob('close'));$('reactivateJob').addEventListener('click',()=>saveJob('reactivate'));$('deleteJob').addEventListener('click',()=>saveJob('delete'));$('duplicateJob').addEventListener('click',duplicateJob);$('previewJob').addEventListener('click',previewJob);

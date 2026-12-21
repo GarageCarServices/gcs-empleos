@@ -283,6 +283,11 @@ textarea { resize: vertical; max-width: 100%; }
 .full { grid-column: 1 / -1; }
 
 fieldset.form-card { margin: 0 0 1.25rem; padding: 1.35rem; }
+.import-tools, .prompt-tools { display: grid; gap: .7rem; margin: 0 0 1rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.import-tools h3, .prompt-tools h3 { margin: 0; font-size: 1rem; }
+.import-tools p, .prompt-tools p { margin: 0; color: var(--muted); font-size: .88rem; }
+.import-tools button, .prompt-tools button { justify-self: start; }
+.import-tools label, .prompt-tools label { max-width: 100%; }
 legend { font-weight: 750; font-size: 1rem; color: var(--dark); padding: 0 .45rem; }
 
 .check { display: flex; align-items: flex-start; gap: .6rem; font-weight: 600; cursor: pointer; }
