@@ -61,6 +61,77 @@
         "whatsappMessage": "Deseo aplicar a la plaza de {title} publicada en la convocatoria {id}"
       },
       "directApply": null
+    },
+    {
+      "id": "GCS-20261221175132-D5E5",
+      "slug": "encaargado-de-sucursal-automotriz-gcs-20261221175132-d5e5",
+      "status": "draft",
+      "title": "Encaargado de sucursal automotriz",
+      "openings": 1,
+      "datePosted": null,
+      "validThrough": "2027-01-31T23:59:00-06:00",
+      "updatedAt": "2026-12-21T17:52:42-06:00",
+      "employmentType": "FULL_TIME",
+      "workMode": "presencial",
+      "location": {
+        "addressRegion": "San Salvador",
+        "addressLocality": "Soyapango",
+        "streetAddress": "Calle Antigua a Tonacatepeque"
+      },
+      "summary": "Buscamos una persona comprometida, proactiva y orientada a resultados, responsable de gestionar las operaciones comerciales y administrativas de la sucursal, brindar una atención de calidad a los clientes, coordinar al personal del taller y velar por el cumplimiento de las metas de venta y el adecuado funcionamiento de las instalaciones.",
+      "responsibilities": [
+        "Atender y asesorar a los clientes.",
+        "Gestionar la venta y facturación de productos y servicios.",
+        "Atender consultas por medios digitales, elaborar cotizaciones y programar citas.",
+        "Dar seguimiento al cumplimiento de las metas diarias de venta.",
+        "Coordinar al personal técnico y los trabajos del taller.",
+        "Supervisar el orden y la limpieza de las instalaciones.",
+        "Gestionar la compra y el pago de repuestos a proveedores.",
+        "Realizar la apertura y cierre de caja.",
+        "Brindar seguimiento posventa a los clientes.",
+        "Atender y gestionar reclamos.",
+        "Realizar la apertura y cierre de la sucursal.",
+        "Controlar los ingresos y salidas de vehículos.",
+        "Dar seguimiento a los trabajos realizados y tiempos de entrega.",
+        "Gestionar el control y seguimiento de inventarios."
+      ],
+      "education": "Bachillerato como mínimo. Deseable formación técnica o universitaria en administración o áreas afines.",
+      "experience": "Mínimo un año de experiencia en ventas, atención al cliente o administración de establecimientos comerciales.",
+      "skills": [
+        "Conocimientos básicos de mecánica automotriz (indispensables).",
+        "Atención al cliente y técnicas de venta.",
+        "Manejo de sistemas de facturación.",
+        "Manejo de herramientas informáticas.",
+        "Liderazgo y coordinación de personal.",
+        "Comunicación efectiva.",
+        "Capacidad de negociación.",
+        "Organización y planificación.",
+        "Orientación al cumplimiento de metas.",
+        "Resolución de problemas.",
+        "Manejo de caja e inventarios."
+      ],
+      "schedule": "Martes a sábado de 8:00 a. m. a 5:00 p. m., con una hora de almuerzo. Domingo de 8:00 a. m. a 12:00 m. Lunes de descanso.",
+      "conditions": [
+        "Jornada a tiempo completo.",
+        "Estabilidad laboral."
+      ],
+      "benefits": [
+        "Comisiones o bonificaciones por cumplimiento de metas, hasta alcanzar $650 mensuales."
+      ],
+      "salary": {
+        "currency": "USD",
+        "unitText": "MONTH",
+        "minValue": 408,
+        "maxValue": 650
+      },
+      "application": {
+        "formEnabled": null,
+        "formUrl": null,
+        "whatsappEnabled": true,
+        "whatsappNumber": null,
+        "whatsappMessage": null
+      },
+      "directApply": null
     }
   ]
 }
