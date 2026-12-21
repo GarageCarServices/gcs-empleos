@@ -55,7 +55,11 @@ class BuildTests(unittest.TestCase):
         self.assertIn("<h2>Funciones</h2>", marked["description"])
         self.assertIn(marked["description"], detail)
         self.assertEqual(marked["jobLocation"]["address"]["addressLocality"], "Soyapango")
-        self.assertNotIn("baseSalary", marked)
+        if self.job.get("salary") is None:
+            self.assertNotIn("baseSalary", marked)
+        else:
+            self.assertEqual(marked["baseSalary"]["currency"], "USD")
+            self.assertEqual(marked["baseSalary"]["value"]["value"], self.job["salary"]["value"])
         self.assertNotIn("noindex", detail)
         self.assertIn('content="token-fixture"', home)
         self.assertIn("404", (out / "404.html").read_text(encoding="utf-8"))
@@ -127,7 +131,7 @@ class BuildTests(unittest.TestCase):
         raw = source.read_bytes()
         self.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n")
         self.assertEqual(int.from_bytes(raw[16:20], "big"), int.from_bytes(raw[20:24], "big"))
-        output = build_site(ROOT, self.root / "logo-preview", preview=True, now=NOW)
+        output = build_site(ROOT, self.root / "logo-preview", preview=True, now=datetime.fromisoformat("2030-01-01T12:00:00-06:00"))
         copied = output / "assets/img/gcs-logo.png"
         self.assertEqual(copied.read_bytes(), raw)
         home = (output / "index.html").read_text(encoding="utf-8")
@@ -146,3 +150,4 @@ class BuildTests(unittest.TestCase):
 
 
 if __name__ == "__main__": unittest.main()
+
