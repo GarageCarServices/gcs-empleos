@@ -9,12 +9,12 @@
       "openings": 2,
       "datePosted": "2026-12-21",
       "validThrough": null,
-      "updatedAt": "2026-12-21T15:43:52-06:00",
+      "updatedAt": "2026-12-21T16:44:31-06:00",
       "employmentType": "FULL_TIME",
       "workMode": "presencial",
       "location": {
-        "addressLocality": "Soyapango",
-        "addressRegion": "San Salvador"
+        "addressRegion": "San Salvador",
+        "addressLocality": "Soyapango"
       },
       "summary": "Garage Car Services busca incorporar a su equipo un Mecánico Automotriz responsable, proactivo y con experiencia en mecánica general, que desee desarrollarse dentro de un taller en crecimiento. La persona seleccionada apoyará en mantenimiento preventivo y correctivo, diagnóstico y reparación de vehículos, procurando un trabajo ordenado, responsable y orientado a brindar un servicio de calidad a nuestros clientes.",
       "responsibilities": [
@@ -50,7 +50,7 @@
       "salary": {
         "currency": "USD",
         "unitText": "MONTH",
-        "minValue": 408.8,
+        "minValue": 408,
         "maxValue": 600
       },
       "application": {
