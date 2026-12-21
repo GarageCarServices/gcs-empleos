@@ -78,19 +78,56 @@ function territoryError(form,inherit=false){
 }
 function buildAiPrompt(job){
   const salary=job.salary?.value!=null?{currency:'USD',unitText:job.salary.unitText,value:job.salary.value}:{currency:'USD',unitText:job.salary.unitText,minValue:job.salary.minValue,maxValue:job.salary.maxValue};
-  return `Actúa como asistente de reclutamiento para Garage Car Services, taller ubicado en Soyapango, El Salvador.
+  const facts={title:job.title,summary:job.summary,salary};
+  const reference={
+    title:'Mecánico automotriz',
+    summary:'Apoyo en mantenimiento preventivo y correctivo, diagnóstico y reparación de vehículos, con trabajo ordenado y atención de calidad a los clientes.',
+    responsibilities:[
+      'Realizar trabajos de mecánica general y mantenimiento automotriz.',
+      'Ejecutar revisiones, diagnósticos y reparaciones de acuerdo con el servicio requerido.',
+      'Mantener orden y limpieza en su área de trabajo.'
+    ],
+    education:'Bachillerato o Técnico en mecánica automotriz.',
+    experience:'Conocimientos y experiencia práctica en mecánica automotriz de al menos un año.',
+    skills:['Responsabilidad y puntualidad.','Capacidad para identificar y solucionar problemas mecánicos.','Compromiso con la calidad del trabajo realizado.']
+  };
+  return `Tarea: preparar los datos de una vacante de Garage Car Services (GCS), en El Salvador, para importarlos al panel administrativo.
 
-Devuelve únicamente un objeto JSON válido, sin Markdown ni explicaciones. No inventes datos. Usa null cuando falte información confirmada. El panel generará el ID, el slug y la fecha de publicación.
+SALIDA OBLIGATORIA
+- Crea y adjunta un archivo descargable llamado vacante-gcs.json cuyo contenido sea el objeto JSON indicado abajo.
+- El archivo debe contener solo JSON estándar UTF-8, sin comentarios, sin coma final, sin Markdown y sin texto explicativo.
+- No antepongas barras invertidas a comillas o saltos de línea. No uses entidades HTML como &#x20;, &quot; o similares.
+- Si la plataforma no permite adjuntar archivos, entrega como única alternativa el objeto JSON crudo, sin bloque Markdown ni texto alrededor, para poder guardarlo manualmente con el nombre vacante-gcs.json.
+- Usa JSON estándar UTF-8: comillas dobles, sin comentarios, sin coma final y con saltos de línea normales.
+- El archivo debe poder leerse directamente con JSON.parse().
 
-Datos confirmados que debes conservar:
-${JSON.stringify({title:job.title,summary:job.summary,salary},null,2)}
+DATOS CONFIRMADOS POR EL ADMINISTRADOR
+${JSON.stringify(facts,null,2)}
 
-Completa esta estructura con información real proporcionada en el contexto. Las funciones, habilidades, condiciones y prestaciones deben ser arreglos de frases, no texto separado por líneas.
+REFERENCIA DE ESTRUCTURA Y REDACCIÓN (VACANTE ACTUAL DE GCS)
+${JSON.stringify(reference,null,2)}
+Este ejemplo enseña el nivel de concreción, el tono profesional y cómo separar resumen, funciones, estudios, experiencia y habilidades. Es únicamente una referencia de formato: no copies su título, resumen, funciones, estudios, experiencia, habilidades ni ningún otro dato a la nueva vacante. Para la nueva plaza utiliza solo los datos confirmados por el administrador. Si no hay información explícita para un campo, conserva null o [].
+
+REGLAS DE CONTENIDO
+1. Conserva exactamente title y summary. No cambies el nombre del puesto, no amplíes ni reescribas el resumen.
+2. Copia salary exactamente, incluyendo decimales, límites y período. No redondees, conviertas moneda, recalcules ni agregues un valor distinto.
+3. Puedes dividir el summary en responsabilidades breves con verbos de acción solo cuando cada tarea esté claramente expresada en ese texto. No agregues tareas implícitas por el nombre del puesto.
+4. Solo completa education, experience, skills, schedule, conditions y benefits si esos datos aparecen de forma explícita en los datos confirmados por el administrador. No tomes ninguno de esos datos del ejemplo de referencia.
+5. Para cualquier dato que no esté confirmado en los datos de entrada, usa null. Para listas sin información explícita usa []. Nunca conviertas una suposición en un dato.
+6. No deduzcas nivel de estudios, años de experiencia, horario, jornada, cantidad de plazas, fecha de cierre, dirección ni modalidad.
+7. La ubicación no está confirmada por estos datos: deja todos sus campos en null. No asumas Soyapango ni otra localidad por la ubicación general de la empresa ni por el ejemplo.
+8. No inventes enlaces, formulario, teléfono de WhatsApp ni mensaje. Mantén los campos de application en null.
+9. El panel asigna id, slug, status, datePosted y updatedAt. No incluyas esos campos.
+10. employmentType solo admite FULL_TIME, PART_TIME, CONTRACTOR, TEMPORARY, INTERN, VOLUNTEER, PER_DIEM u OTHER. Si no se indicó explícitamente, usa null.
+11. salary debe mantener la estructura recibida: importe único con value, o rango con minValue y maxValue; unitText debe conservarse.
+12. Redacta cada responsabilidad como una acción concreta y evita repetir la misma tarea con palabras distintas. No agregues frases promocionales ni afirmaciones genéricas sobre prestaciones o estabilidad.
+
+Devuelve exactamente estas claves y tipos:
 {
-  "title": ${JSON.stringify(job.title)},
+  "title": "texto",
   "openings": null,
   "employmentType": null,
-  "summary": ${JSON.stringify(job.summary)},
+  "summary": "texto",
   "responsibilities": [],
   "education": null,
   "experience": null,
@@ -98,14 +135,14 @@ Completa esta estructura con información real proporcionada en el contexto. Las
   "schedule": null,
   "conditions": [],
   "benefits": [],
-  "salary": ${JSON.stringify(salary)},
+  "salary": {"currency": "USD", "unitText": "MONTH", "minValue": 0, "maxValue": 0},
   "validThrough": null,
   "location": {"addressRegion": null, "municipality": null, "addressLocality": null, "streetAddress": null, "postalCode": null},
   "application": {"formEnabled": null, "formUrl": null, "whatsappEnabled": null, "whatsappNumber": null, "whatsappMessage": null},
   "directApply": null
 }
 
-Reglas: employmentType solo puede ser FULL_TIME, PART_TIME, CONTRACTOR, TEMPORARY, INTERN, VOLUNTEER, PER_DIEM u OTHER. En location, addressRegion es departamento, municipality es uno de los 44 municipios vigentes y addressLocality es uno de sus distritos; si no se confirmó la ubicación, déjalos en null. salary debe conservar exactamente el valor o rango y período indicados. No agregues status, id, slug, datePosted ni updatedAt.`;
+El objeto de arriba solo muestra la forma. Sustituye title, summary y salary por los datos confirmados exactos. Si salary es importe único, usa value y elimina minValue y maxValue. No incluyas ningún campo adicional.`;
 }
 function promptReady(job){return Boolean(job.title.trim()&&job.summary?.trim()&&job.salary&&(job.salary.value!=null||job.salary.minValue!=null&&job.salary.maxValue!=null));}
 function updatePromptAction(){ $('generatePrompt').disabled=!promptReady(collectJob()); }
