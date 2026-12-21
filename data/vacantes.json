@@ -9,7 +9,7 @@
       "openings": 1,
       "datePosted": "2026-12-21",
       "validThrough": null,
-      "updatedAt": "2026-12-21T13:20:12-06:00",
+      "updatedAt": "2026-12-21T15:21:14-06:00",
       "employmentType": "FULL_TIME",
       "workMode": "presencial",
       "location": {
@@ -26,7 +26,7 @@
         "Trabajar en coordinación con el resto del equipo del taller.",
         "Cumplir con los procedimientos y estándares de calidad establecidos."
       ],
-      "education": "Bachillero o Técnico en mecánica automotriz.",
+      "education": "Bachillerato o Técnico en mecánica automotriz.",
       "experience": "Conocimientos y experiencia práctica en mecánica automotriz de al menos un año.",
       "skills": [
         "Responsabilidad, puntualidad y disposición para trabajar.",
@@ -50,14 +50,15 @@
       "salary": {
         "currency": "USD",
         "unitText": "MONTH",
-        "value": 500
+        "minValue": 408.8,
+        "maxValue": 600
       },
       "application": {
         "formEnabled": true,
         "formUrl": "https://forms.gle/kv5mUa1uy1YKb2Lt7",
         "whatsappEnabled": true,
         "whatsappNumber": "50374259078",
-        "whatsappMessage": "Deseo aplicar a la plaza de mecánico automotriz publicada."
+        "whatsappMessage": "Deseo aplicar a la plaza de {title} publicada en la convocatoria {id}"
       },
       "directApply": null
     }
