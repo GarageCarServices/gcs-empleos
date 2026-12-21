@@ -10,8 +10,28 @@
 </head>
 <body>
   <a class="skip-link" href="#contenido">Ir al contenido</a>
-  <header class="site-header"><div class="wrap header-inner"><a class="brand" href="$HOME_URL">$BRAND</a><span class="header-label">Empleos</span></div></header>
-  <main id="contenido" class="wrap error-page"><p class="eyebrow">404 · Página no encontrada</p><h1>Esta página no está disponible</h1><p>La convocatoria pudo haber cerrado o la dirección cambió.</p><a class="button" href="$HOME_URL">Ver vacantes abiertas</a></main>
-  <footer class="site-footer"><div class="wrap"><p>$ORG_NAME · $FOOTER_LOCATION</p></div></footer>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="$HOME_URL">$BRAND</a>
+      <nav class="header-nav" aria-label="Navegación principal">
+        <a class="header-link" href="$HOME_URL">Vacantes</a>
+        <span class="header-label">Portal de empleos</span>
+      </nav>
+    </div>
+  </header>
+  <main id="contenido" class="wrap error-page">
+    <div class="error-card">
+      <p class="eyebrow">Error 404 · Página no encontrada</p>
+      <h1>Esta página no está disponible</h1>
+      <p>La convocatoria que buscas pudo haber cerrado o el enlace ya no existe. Puedes consultar las plazas vigentes en nuestra portada.</p>
+      <a class="button" href="$HOME_URL">Ver vacantes abiertas <span aria-hidden="true">→</span></a>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p><strong>$ORG_NAME</strong> · $FOOTER_LOCATION</p>
+      <p class="footer-note">Portal oficial de reclutamiento</p>
+    </div>
+  </footer>
 </body>
 </html>

@@ -17,11 +17,48 @@
 </head>
 <body>
   <a class="skip-link" href="#contenido">Ir al contenido</a>
-  <header class="site-header"><div class="wrap header-inner"><a class="brand" href="$HOME_URL">$BRAND</a><span class="header-label">Empleos</span></div></header>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="$HOME_URL">$BRAND</a>
+      <nav class="header-nav" aria-label="Navegación principal">
+        <a class="header-link" href="#vacantes">Vacantes</a>
+        <span class="header-label">Portal de empleos</span>
+      </nav>
+    </div>
+  </header>
   <main id="contenido">
-    <section class="hero"><div class="wrap hero-inner"><div class="hero-content"><p class="eyebrow">Garage Car Services · Soyapango</p><h1>Trabaja con nosotros</h1><p class="hero-copy">Conoce las convocatorias disponibles y los requisitos de cada plaza.</p><p class="hero-slogan">Potencia en cada gota, cuidado en cada detalle.</p></div>$HERO_LOGO</div></section>
-    <section class="wrap openings" aria-labelledby="vacantes"><div class="section-heading"><div><p class="eyebrow">Oportunidades</p><h2 id="vacantes">Vacantes abiertas</h2></div><p>Selecciona una plaza para conocer los detalles y cómo postularte.</p></div>$PREVIEW_NOTICE<ul class="job-list">$VACANCIES</ul></section>
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-content">
+          <p class="eyebrow">$ORG_NAME · $HERO_LOCATION</p>
+          <h1>Trabaja con nosotros</h1>
+          <p class="hero-copy">Explora nuestras convocatorias abiertas, revisa los requisitos de cada puesto y postúlate de forma directa por nuestros canales oficiales.</p>
+          <p class="hero-slogan">Potencia en cada gota, cuidado en cada detalle.</p>
+          <div class="hero-actions">
+            <a class="button button-gold" href="#vacantes">Ver vacantes abiertas <span aria-hidden="true">↓</span></a>
+            $HERO_COUNT
+          </div>
+        </div>
+        $HERO_LOGO
+      </div>
+    </section>
+    <section class="wrap openings" aria-labelledby="vacantes">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Oportunidades laborales</p>
+          <h2 id="vacantes">Vacantes abiertas</h2>
+        </div>
+        <p>Selecciona una plaza para revisar funciones, requisitos y los pasos para aplicar.</p>
+      </div>
+      $PREVIEW_NOTICE
+      $VACANCIES
+    </section>
   </main>
-  <footer class="site-footer"><div class="wrap"><p>$ORG_NAME · $FOOTER_LOCATION</p></div></footer>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p><strong>$ORG_NAME</strong> · $FOOTER_LOCATION</p>
+      <p class="footer-note">Portal oficial de reclutamiento</p>
+    </div>
+  </footer>
 </body>
 </html>

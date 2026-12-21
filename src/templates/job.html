@@ -17,16 +17,64 @@
 </head>
 <body>
   <a class="skip-link" href="#contenido">Ir al contenido</a>
-  <header class="site-header"><div class="wrap header-inner"><a class="brand" href="$HOME_URL">$BRAND</a><span class="header-label">Empleos</span></div></header>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="$HOME_URL">$BRAND</a>
+      <nav class="header-nav" aria-label="Navegación principal">
+        <a class="header-link" href="$HOME_URL">Todas las vacantes</a>
+        <span class="header-label">Portal de empleos</span>
+      </nav>
+    </div>
+  </header>
   <main id="contenido" class="wrap job-page">
-    <nav class="breadcrumb" aria-label="Ruta de navegación"><a href="$HOME_URL">← Todas las vacantes</a></nav>
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+      <a href="$HOME_URL"><span aria-hidden="true">←</span> Volver a todas las vacantes</a>
+    </nav>
     <article>
       $PREVIEW_NOTICE
-      <div class="job-heading"><p class="eyebrow">Convocatoria · $ORG_NAME</p><h1>$JOB_TITLE</h1><p class="job-location">$LOCATION · Presencial</p></div>
-      <div class="job-layout"><div class="job-body"><section aria-label="Descripción del puesto">$DESCRIPTION</section></div><aside class="job-sidebar" aria-label="Datos de la vacante"><h2>Información de la plaza</h2><p>Empresa: $ORG_NAME</p><p>Ubicación: $LOCATION</p><p>Modalidad: Presencial</p>$EMPLOYMENT$OPENINGS$DATES</aside></div>
-      <section class="application" aria-labelledby="postulacion"><h2 id="postulacion">¿Cómo postularte?</h2><p>Revisa los detalles de la plaza antes de continuar.</p><div class="application-actions">$CHANNELS</div></section>
+      <header class="job-heading">
+        <div class="job-heading-main">
+          <p class="eyebrow">Convocatoria · $ORG_NAME</p>
+          <h1>$JOB_TITLE</h1>
+          <div class="meta-pills" aria-label="Resumen de la plaza">$META_PILLS</div>
+        </div>
+        $HEADER_CTA
+      </header>
+      <div class="job-layout">
+        <div class="job-body">
+          <section class="job-card-body" aria-label="Descripción del puesto">
+            $DESCRIPTION
+          </section>
+        </div>
+        <aside class="job-sidebar" aria-label="Datos de la vacante">
+          <div class="sidebar-card">
+            <h2>Resumen de la plaza</h2>
+            <dl class="fact-list">
+              <div class="fact-row"><dt>Empresa</dt><dd>$ORG_NAME</dd></div>
+              <div class="fact-row"><dt>Ubicación</dt><dd>$LOCATION</dd></div>
+              <div class="fact-row"><dt>Modalidad</dt><dd>Presencial</dd></div>
+              $EMPLOYMENT$OPENINGS$DATES
+            </dl>
+            $SIDEBAR_CTA
+          </div>
+        </aside>
+      </div>
+      <section id="postulacion" class="application" aria-labelledby="postulacion-titulo">
+        <div class="application-copy">
+          <p class="eyebrow">Postulación oficial</p>
+          <h2 id="postulacion-titulo">¿Te interesa esta plaza?</h2>
+          <p>Elige el canal que prefieras para enviar tu postulación a $ORG_NAME.</p>
+        </div>
+        <div class="application-actions">$CHANNELS</div>
+        $CHANNEL_NOTE
+      </section>
     </article>
   </main>
-  <footer class="site-footer"><div class="wrap"><p>$ORG_NAME · $FOOTER_LOCATION</p></div></footer>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p><strong>$ORG_NAME</strong> · $FOOTER_LOCATION</p>
+      <p class="footer-note">Portal oficial de reclutamiento</p>
+    </div>
+  </footer>
 </body>
 </html>

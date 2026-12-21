@@ -11,22 +11,431 @@
 </head>
 <body>
   <a class="skip" href="#principal">Ir al contenido</a>
-  <header class="top"><div><img class="admin-logo" src="../assets/img/gcs-logo.png" alt=""><strong>Garage Car Services</strong><span>Administración de empleos</span></div><button id="logout" type="button" hidden>Salir</button></header>
+  <header class="top">
+    <div class="top-brand">
+      <img class="admin-logo" src="../assets/img/gcs-logo.png" alt="">
+      <div class="top-titles">
+        <strong>Garage Car Services</strong>
+        <span>Panel de administración de empleos</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="top-link" href="../">Ver portal</a>
+      <button id="logout" type="button" hidden>Cerrar sesión</button>
+    </div>
+  </header>
+
   <main id="principal">
-    <section id="loginView" class="login-shell" aria-labelledby="loginTitle"><p class="eyebrow">Acceso</p><h1 id="loginTitle">Gestionar vacantes</h1><p id="repoIdentity">Repositorio pendiente de configurar</p><form id="loginForm"><label id="tokenLabel" for="token">Token de GitHub</label><input id="token" name="token" type="password" autocomplete="off" spellcheck="false" required><button id="loginButton" type="submit">Ingresar</button></form><p id="loginStatus" role="status"></p><p id="mockHint" hidden>Vista local con API simulada. Los cambios se pierden al recargar.</p><p>El token permanece en la memoria de esta pestaña. <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" target="_blank" rel="noopener noreferrer">Crear o revocar un token en GitHub</a>.</p></section>
+    <section id="loginView" class="login-shell" aria-labelledby="loginTitle">
+      <div class="card login-card">
+        <p class="eyebrow">Acceso administrativo</p>
+        <h1 id="loginTitle">Gestionar vacantes</h1>
+        <p id="repoIdentity" class="repo-pill">Repositorio pendiente de configurar</p>
+        <form id="loginForm">
+          <label id="tokenLabel" for="token">Token personal de GitHub</label>
+          <input id="token" name="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required>
+          <button id="loginButton" type="submit">Ingresar al panel</button>
+        </form>
+        <p id="loginStatus" class="status-banner" role="status" hidden></p>
+        <p id="mockHint" class="notice-warn" hidden>Vista local con API simulada. Los cambios se mantienen solo en esta sesión y se reinician al recargar.</p>
+        <p class="help-text">El token se mantiene únicamente en la memoria de esta pestaña. <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" target="_blank" rel="noopener noreferrer">Crear o revocar un token en GitHub</a>.</p>
+      </div>
+    </section>
+
     <div id="appView" hidden>
-      <div class="workspace-head"><div><p class="eyebrow">Panel de control</p><h1>Empleos</h1><p id="sessionIdentity"></p></div><p id="globalStatus" role="status" aria-live="polite"></p></div>
-      <nav class="tabs" aria-label="Secciones del panel"><button type="button" data-tab="jobs" aria-current="page">Vacantes</button><button type="button" data-tab="company">Datos generales</button><button type="button" data-tab="publish">Publicación</button></nav>
-      <section id="jobsPanel" class="panel"><div class="section-head"><div><h2>Vacantes</h2><p>Los borradores y las cerradas no aparecen en el portal público.</p></div><button id="newJob" type="button">Nueva vacante</button></div><div class="toolbar"><label>Buscar <input id="searchJobs" type="search" placeholder="Título o ID"></label><label>Estado <select id="filterJobs"><option value="all">Todas</option><option value="draft">Borradores</option><option value="active">Activas</option><option value="expired">Vencidas</option><option value="closed">Cerradas</option></select></label><span id="jobCounts"></span></div><div id="jobList" class="job-list"></div>
-        <section id="editor" class="editor" hidden aria-labelledby="editorTitle"><div class="section-head"><h2 id="editorTitle">Editar vacante</h2><button id="cancelEdit" class="text-button" type="button">Cerrar editor</button></div><p id="jobError" class="errors" role="alert" hidden></p><form id="jobForm" novalidate><div class="grid two"><label>ID de convocatoria<input name="id" required placeholder="GCS-MEC-002"></label><label>Slug de URL<input name="slug" required placeholder="mecanico-automotriz-2"></label><label>Título<input name="title" required></label><label>Plazas confirmadas<input name="openings" type="number" min="1"></label><label>Fecha original de publicación<input name="datePosted" placeholder="AAAA-MM-DD o ISO con -06:00"></label><label>Cierre con hora local<input name="validThrough" placeholder="AAAA-MM-DDTHH:MM:SS-06:00"></label><label>Tipo de empleo<select name="employmentType"><option value="">Sin confirmar</option><option value="FULL_TIME">Tiempo completo</option><option value="PART_TIME">Medio tiempo</option><option value="CONTRACTOR">Por contrato</option><option value="TEMPORARY">Temporal</option><option value="INTERN">Pasantía</option><option value="OTHER">Otro</option></select></label><label>Modalidad<input value="Presencial" disabled></label></div>
-          <label>Descripción resumida<textarea name="summary" rows="3"></textarea></label><label>Funciones (una por línea)<textarea name="responsibilities" rows="4"></textarea></label><div class="grid two"><label>Estudios requeridos<textarea name="education" rows="2"></textarea></label><label>Experiencia requerida<textarea name="experience" rows="2"></textarea></label></div><label>Habilidades (una por línea)<textarea name="skills" rows="3"></textarea></label><label>Horario / jornada<textarea name="schedule" rows="2"></textarea></label><div class="grid two"><label>Condiciones laborales (una por línea)<textarea name="conditions" rows="3"></textarea></label><label>Prestaciones (una por línea)<textarea name="benefits" rows="3"></textarea></label></div>
-          <fieldset><legend>Ubicación de la plaza</legend><p>Deja vacío para heredar el valor general.</p><div class="grid two"><label>Localidad<input name="addressLocality"></label><label>Departamento<input name="addressRegion"></label><label>País (ISO)<input name="addressCountry"></label><label>Dirección<input name="streetAddress"></label><label>Código postal<input name="postalCode"></label></div><p id="locationInheritance" class="inheritance"></p></fieldset>
-          <fieldset><legend>Postulación</legend><p>Deja la opción «Heredar» o el campo vacío para usar la configuración general.</p><div class="grid two"><label>Formulario<select name="formEnabled"><option value="inherit">Heredar</option><option value="true">Habilitado</option><option value="false">Deshabilitado</option></select></label><label>URL del formulario<input name="formUrl" type="url"></label><label>WhatsApp<select name="whatsappEnabled"><option value="inherit">Heredar</option><option value="true">Habilitado</option><option value="false">Deshabilitado</option></select></label><label>Número internacional<input name="whatsappNumber" inputmode="numeric"></label><label class="full">Mensaje de WhatsApp<input name="whatsappMessage"></label></div><p id="applicationInheritance" class="inheritance"></p><label class="check"><input id="channelsConfirmed" type="checkbox"> Confirmo que los canales habilitados permiten postular a esta plaza.</label></fieldset>
-          <fieldset><legend>Salario publicable (opcional)</legend><p>Solo ingresa un importe cuya publicación esté autorizada.</p><div class="grid two"><label>Formato<select name="salaryMode"><option value="none">No publicar salario</option><option value="value">Importe único</option><option value="range">Rango</option></select></label><label>Período<select name="salaryUnit"><option value="MONTH">Mes</option><option value="HOUR">Hora</option><option value="DAY">Día</option><option value="WEEK">Semana</option><option value="YEAR">Año</option></select></label><label>Importe único USD<input name="salaryValue" type="number" min="0" step="0.01"></label><label>Mínimo USD<input name="salaryMin" type="number" min="0" step="0.01"></label><label>Máximo USD<input name="salaryMax" type="number" min="0" step="0.01"></label></div></fieldset>
-          <label class="check"><input name="directApply" type="checkbox"> Postulación directa comprobada según Google</label><div id="fieldErrors" class="errors" role="alert"></div><div class="actions"><button id="saveDraft" type="button">Guardar cambios</button><button id="publishJob" type="button">Publicar</button><button id="previewJob" type="button" class="secondary">Vista previa local</button><button id="closeJob" type="button" class="secondary">Cerrar</button><button id="reactivateJob" type="button" class="secondary">Reactivar</button><button id="duplicateJob" type="button" class="secondary">Duplicar</button><button id="deleteJob" type="button" class="danger">Eliminar</button></div></form><section id="previewBox" class="preview-box" hidden aria-label="Vista previa local"></section></section>
+      <div class="workspace-head">
+        <div>
+          <p class="eyebrow">Panel de control</p>
+          <h1>Empleos</h1>
+          <p id="sessionIdentity" class="session-meta"></p>
+        </div>
+        <p id="globalStatus" class="status-banner" role="status" aria-live="polite" hidden></p>
+      </div>
+
+      <nav class="tabs" aria-label="Secciones del panel">
+        <button type="button" data-tab="jobs" aria-current="page">Vacantes</button>
+        <button type="button" data-tab="company">Datos generales</button>
+        <button type="button" data-tab="publish">Publicación y SEO</button>
+      </nav>
+
+      <section id="jobsPanel" class="panel">
+        <div id="jobsListView">
+          <div class="section-head">
+            <div>
+              <h2>Vacantes</h2>
+              <p>Administra borradores, publicaciones activas y convocatorias cerradas. Solo las activas vigentes aparecen en el portal público.</p>
+            </div>
+            <button id="newJob" type="button">+ Nueva vacante</button>
+          </div>
+
+          <div id="statusCards" class="kpi-grid" role="group" aria-label="Resumen por estado">
+            <button type="button" class="kpi-card is-active" data-status-filter="all"><span class="kpi-label">Todas</span><strong id="countAll">0</strong></button>
+            <button type="button" class="kpi-card kpi-active" data-status-filter="active"><span class="kpi-label">Activas</span><strong id="countActive">0</strong></button>
+            <button type="button" class="kpi-card kpi-draft" data-status-filter="draft"><span class="kpi-label">Borradores</span><strong id="countDraft">0</strong></button>
+            <button type="button" class="kpi-card kpi-expired" data-status-filter="expired"><span class="kpi-label">Vencidas</span><strong id="countExpired">0</strong></button>
+            <button type="button" class="kpi-card kpi-closed" data-status-filter="closed"><span class="kpi-label">Cerradas</span><strong id="countClosed">0</strong></button>
+          </div>
+
+          <div class="toolbar card">
+            <label class="toolbar-search">Buscar vacante
+              <input id="searchJobs" type="search" placeholder="Filtrar por título, ID o slug…">
+            </label>
+            <label class="toolbar-filter">Estado
+              <select id="filterJobs">
+                <option value="all">Todas</option>
+                <option value="active">Activas</option>
+                <option value="draft">Borradores</option>
+                <option value="expired">Vencidas</option>
+                <option value="closed">Cerradas</option>
+              </select>
+            </label>
+            <span id="jobCounts" class="toolbar-counts"></span>
+          </div>
+
+          <div id="jobList" class="job-list"></div>
+        </div>
+
+        <section id="editor" class="editor" hidden aria-labelledby="editorTitle">
+          <div class="editor-topbar">
+            <div class="editor-topbar-left">
+              <button id="cancelEdit" class="secondary small-btn" type="button">← Volver a vacantes</button>
+              <div class="editor-heading-group">
+                <h2 id="editorTitle">Editar vacante</h2>
+                <div class="editor-badges">
+                  <span id="editorStatusBadge" class="badge">Borrador</span>
+                  <span id="dirtyBadge" class="badge dirty-badge" hidden>Cambios sin guardar</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p id="jobError" class="errors" role="alert" hidden></p>
+
+          <form id="jobForm" novalidate>
+            <fieldset class="form-card">
+              <legend>1. Identificación y fechas de vigencia</legend>
+              <p class="fieldset-help">Define un identificador único y la URL permanente de esta convocatoria. Usa los selectores de calendario y hora para evitar errores de formato.</p>
+              <div class="grid two">
+                <label>ID de convocatoria
+                  <input name="id" required placeholder="Ej. GCS-MEC-002">
+                  <span class="field-hint">Mayúsculas, números y guiones. No se puede cambiar después de crear.</span>
+                </label>
+                <label>Slug de URL
+                  <div class="inline-control">
+                    <input name="slug" required placeholder="Ej. mecanico-automotriz-2">
+                    <button id="generateSlug" type="button" class="secondary small-btn">Generar</button>
+                  </div>
+                  <span class="field-hint">Se usa en /vacantes/slug/. Solo minúsculas, números y guiones.</span>
+                </label>
+                <label class="full">Título del puesto
+                  <input name="title" required placeholder="Ej. Mecánico automotriz">
+                </label>
+                <label>Plazas confirmadas
+                  <input name="openings" type="number" min="1" placeholder="1">
+                </label>
+                <label>Tipo de empleo
+                  <select name="employmentType">
+                    <option value="">Sin confirmar</option>
+                    <option value="FULL_TIME">Tiempo completo</option>
+                    <option value="PART_TIME">Medio tiempo</option>
+                    <option value="CONTRACTOR">Por contrato</option>
+                    <option value="TEMPORARY">Temporal</option>
+                    <option value="INTERN">Pasantía</option>
+                    <option value="OTHER">Otro</option>
+                  </select>
+                </label>
+                <label>Modalidad
+                  <input value="Presencial" disabled>
+                </label>
+                <div class="field-group">
+                  <label for="datePostedDate">Fecha original de publicación</label>
+                  <div class="inline-control">
+                    <input id="datePostedDate" name="datePostedDate" type="date">
+                    <button id="setTodayDate" type="button" class="secondary small-btn">Hoy</button>
+                  </div>
+                  <span id="datePostedHint" class="field-hint">Fecha real de apertura (no futura). Se bloquea tras publicar.</span>
+                </div>
+                <div class="field-group full">
+                  <label for="validThroughDate">Fecha y hora de cierre (opcional)</label>
+                  <div class="datetime-control">
+                    <input id="validThroughDate" name="validThroughDate" type="date" aria-label="Fecha de cierre">
+                    <input id="validThroughTime" name="validThroughTime" type="time" aria-label="Hora de cierre">
+                    <button id="clearValidThrough" type="button" class="secondary small-btn">Sin cierre</button>
+                  </div>
+                  <span class="field-hint">Zona horaria: El Salvador (UTC-06:00). Si eliges una fecha sin hora, se asigna 23:59 automáticamente.</span>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-card">
+              <legend>2. Descripción y requisitos del puesto</legend>
+              <p class="fieldset-help">Esta información se muestra al candidato y se usa en el marcado de Google Empleos.</p>
+              <div class="grid">
+                <label>Descripción resumida
+                  <textarea name="summary" rows="3" placeholder="Describe brevemente el objetivo del puesto y qué busca el taller…"></textarea>
+                </label>
+                <label>Funciones principales (una por línea)
+                  <textarea name="responsibilities" rows="5" placeholder="Mantenimiento preventivo y correctivo&#10;Diagnóstico de fallas mecánicas"></textarea>
+                </label>
+              </div>
+              <div class="grid two">
+                <label>Estudios requeridos
+                  <textarea name="education" rows="2" placeholder="Ej. Bachillerato técnico o «No se exige»"></textarea>
+                </label>
+                <label>Experiencia requerida
+                  <textarea name="experience" rows="2" placeholder="Ej. 2 años en mecánica general"></textarea>
+                </label>
+              </div>
+              <div class="grid">
+                <label>Habilidades y competencias (una por línea)
+                  <textarea name="skills" rows="3"></textarea>
+                </label>
+                <label>Horario / jornada
+                  <textarea name="schedule" rows="2" placeholder="Ej. Lunes a viernes de 8:00 a. m. a 5:00 p. m., sábados mediodía"></textarea>
+                </label>
+              </div>
+              <div class="grid two">
+                <label>Condiciones laborales (una por línea)
+                  <textarea name="conditions" rows="3"></textarea>
+                </label>
+                <label>Prestaciones y beneficios (una por línea)
+                  <textarea name="benefits" rows="3"></textarea>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-card">
+              <legend>3. Ubicación de la plaza</legend>
+              <p class="fieldset-help">Deja vacío cualquier campo para heredar automáticamente la ubicación general de la empresa.</p>
+              <div class="grid two">
+                <label>Localidad / municipio<input name="addressLocality" placeholder="Heredado"></label>
+                <label>Departamento<input name="addressRegion" placeholder="Heredado"></label>
+                <label>País (ISO)<input name="addressCountry" placeholder="SV"></label>
+                <label>Dirección pública<input name="streetAddress" placeholder="Opcional"></label>
+                <label>Código postal<input name="postalCode" placeholder="Opcional"></label>
+              </div>
+              <p id="locationInheritance" class="inheritance"></p>
+            </fieldset>
+
+            <fieldset class="form-card">
+              <legend>4. Canales de postulación</legend>
+              <p class="fieldset-help">Deja «Heredar» o vacío para usar los canales configurados en Datos generales.</p>
+              <div class="grid two">
+                <label>Formulario oficial
+                  <select name="formEnabled">
+                    <option value="inherit">Heredar de empresa</option>
+                    <option value="true">Habilitado</option>
+                    <option value="false">Deshabilitado</option>
+                  </select>
+                </label>
+                <label>URL del formulario (HTTPS)
+                  <input name="formUrl" type="url" placeholder="https://forms.gle/…">
+                </label>
+                <label>Canal de WhatsApp
+                  <select name="whatsappEnabled">
+                    <option value="inherit">Heredar de empresa</option>
+                    <option value="true">Habilitado</option>
+                    <option value="false">Deshabilitado</option>
+                  </select>
+                </label>
+                <label>Número internacional (sin + ni espacios)
+                  <input name="whatsappNumber" inputmode="numeric" placeholder="Ej. 50377850367">
+                </label>
+                <label class="full">Mensaje prellenado de WhatsApp
+                  <input name="whatsappMessage" placeholder="Hola, deseo aplicar a la plaza de {title}.">
+                  <span class="field-hint">Puedes usar {title} para el nombre del puesto y {id} para el código de convocatoria.</span>
+                </label>
+              </div>
+              <p id="applicationInheritance" class="inheritance"></p>
+              <label class="check confirm-box">
+                <input id="channelsConfirmed" type="checkbox">
+                <span>Confirmo que los canales habilitados funcionan y permiten postular a esta plaza.</span>
+              </label>
+            </fieldset>
+
+            <fieldset class="form-card">
+              <legend>5. Salario publicable y opciones avanzadas</legend>
+              <p class="fieldset-help">Ingresa un importe únicamente si está autorizado para publicación pública.</p>
+              <div class="grid two">
+                <label>Formato salarial
+                  <select name="salaryMode">
+                    <option value="none">No publicar salario</option>
+                    <option value="value">Importe único</option>
+                    <option value="range">Rango salarial</option>
+                  </select>
+                </label>
+                <label id="salaryUnitWrap">Período
+                  <select name="salaryUnit">
+                    <option value="MONTH">Mes</option>
+                    <option value="HOUR">Hora</option>
+                    <option value="DAY">Día</option>
+                    <option value="WEEK">Semana</option>
+                    <option value="YEAR">Año</option>
+                  </select>
+                </label>
+                <label id="salaryValueWrap">Importe único (USD)
+                  <input name="salaryValue" type="number" min="0" step="0.01" placeholder="Ej. 600">
+                </label>
+                <label id="salaryMinWrap">Mínimo (USD)
+                  <input name="salaryMin" type="number" min="0" step="0.01" placeholder="Ej. 500">
+                </label>
+                <label id="salaryMaxWrap">Máximo (USD)
+                  <input name="salaryMax" type="number" min="0" step="0.01" placeholder="Ej. 700">
+                </label>
+              </div>
+              <label class="check">
+                <input name="directApply" type="checkbox">
+                <span>Postulación directa comprobada según las pautas de Google</span>
+              </label>
+            </fieldset>
+
+            <div id="fieldErrors" class="errors" role="alert"></div>
+
+            <div class="actions-bar">
+              <div class="actions-primary">
+                <button id="saveDraft" type="button">Guardar cambios</button>
+                <button id="publishJob" type="button" class="cta-publish">Publicar convocatoria</button>
+                <button id="reactivateJob" type="button" class="cta-publish">Reactivar convocatoria</button>
+                <button id="closeJob" type="button" class="secondary">Cerrar convocatoria</button>
+              </div>
+              <div class="actions-secondary">
+                <button id="previewJob" type="button" class="secondary">Vista previa</button>
+                <button id="duplicateJob" type="button" class="secondary">Duplicar</button>
+                <button id="deleteJob" type="button" class="danger">Eliminar</button>
+              </div>
+            </div>
+          </form>
+
+          <section id="previewBox" class="preview-box" hidden aria-label="Vista previa local"></section>
+        </section>
       </section>
-      <section id="companyPanel" class="panel" hidden><div class="section-head"><div><h2>Datos generales</h2><p>Estos valores se pueden heredar en cada vacante.</p></div></div><form id="companyForm" novalidate><div class="grid two"><label>Nombre de la empresa<input name="name" required></label><label>Sitio oficial HTTPS<input name="sameAs" type="url"></label><label>Logo autorizado<select name="logoPath"><option value="">Sin logo</option></select></label><label>Subir logo (PNG, JPEG o WebP, hasta 1 MiB)<input id="logoUpload" type="file" accept="image/png,image/jpeg,image/webp"></label><label>Localidad<input name="addressLocality"></label><label>Departamento<input name="addressRegion"></label><label>País (ISO)<input name="addressCountry"></label><label>Dirección pública<input name="streetAddress"></label><label>Código postal<input name="postalCode"></label><label>Correo público<input name="email" type="email"></label><label>Facebook HTTPS<input name="facebook" type="url"></label><label>Instagram HTTPS<input name="instagram" type="url"></label></div><fieldset><legend>Canales generales</legend><div class="grid two"><label class="check"><input name="formEnabled" type="checkbox"> Habilitar formulario</label><label>URL real del formulario<input name="formUrl" type="url"></label><label class="check"><input name="whatsappEnabled" type="checkbox"> Habilitar WhatsApp</label><label>Número internacional<input name="whatsappNumber" inputmode="numeric"></label><label class="full">Mensaje de WhatsApp<input name="whatsappMessage"></label></div></fieldset><div id="companyErrors" class="errors" role="alert"></div><button id="saveCompany" type="button">Guardar datos generales</button></form></section>
-      <section id="publishPanel" class="panel" hidden><div class="section-head"><div><h2>Publicación</h2><p>Un commit guardado aún necesita un despliegue exitoso.</p></div></div><form id="publishForm" novalidate><label>URL pública completa, HTTPS y barra final<input name="siteUrl" type="url" placeholder="https://usuario.github.io/gcs-empleos/"></label><label>Token público de Search Console<input name="googleSiteVerification"></label><p>Idioma: es-SV · Zona horaria: America/El_Salvador</p><div id="publishErrors" class="errors" role="alert"></div><button id="savePublish" type="button">Guardar configuración</button></form><div class="publish-links"><a id="sitemapLink" hidden>Sitemap público</a><a href="https://search.google.com/test/rich-results" target="_blank" rel="noopener noreferrer">Prueba de resultados enriquecidos</a><a href="https://search.google.com/search-console/" target="_blank" rel="noopener noreferrer">Search Console</a></div><div class="deploy-state"><h3>Despliegue</h3><p id="deploymentStatus">Sin consulta.</p><a id="runLink" hidden target="_blank" rel="noopener noreferrer">Ver ejecución en GitHub</a><button id="refreshRuns" type="button" class="secondary">Actualizar estado</button><p id="httpNote">El éxito del workflow no verifica todavía la respuesta HTTP pública.</p></div><div class="checklist"><h3>Lista de publicación</h3><ul><li>Oferta completa y fecha original auténtica</li><li>Al menos un canal de postulación probado</li><li>URL pública y repositorio coincidentes</li><li>Revisar la oferta publicada en Rich Results Test</li></ul></div></section>
+
+      <section id="companyPanel" class="panel" hidden>
+        <div class="section-head">
+          <div>
+            <h2>Datos generales</h2>
+            <p>Información institucional y canales predeterminados que se heredan en todas las vacantes.</p>
+          </div>
+        </div>
+        <form id="companyForm" novalidate>
+          <fieldset class="form-card">
+            <legend>Identidad y logotipo</legend>
+            <div class="company-brand-grid">
+              <div class="grid two">
+                <label>Nombre de la empresa<input name="name" required></label>
+                <label>Sitio oficial HTTPS<input name="sameAs" type="url" placeholder="https://…"></label>
+                <label>Logo autorizado
+                  <select name="logoPath"><option value="">Sin logo</option></select>
+                </label>
+                <label>Subir nuevo logo (PNG, JPEG o WebP, máx. 1 MiB)
+                  <input id="logoUpload" type="file" accept="image/png,image/jpeg,image/webp">
+                </label>
+              </div>
+              <div class="logo-preview-card">
+                <span class="field-hint">Vista previa del logo</span>
+                <img id="logoPreview" src="" alt="Vista previa del logo" hidden>
+                <p id="logoPreviewEmpty" class="field-hint">Sin logo seleccionado</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-card">
+            <legend>Ubicación predeterminada</legend>
+            <div class="grid two">
+              <label>Localidad / municipio<input name="addressLocality"></label>
+              <label>Departamento<input name="addressRegion"></label>
+              <label>País (ISO)<input name="addressCountry"></label>
+              <label>Dirección pública<input name="streetAddress"></label>
+              <label>Código postal<input name="postalCode"></label>
+              <label>Correo público<input name="email" type="email"></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-card">
+            <legend>Canales generales de postulación</legend>
+            <div class="grid two">
+              <label class="check"><input name="formEnabled" type="checkbox"> <span>Habilitar formulario por defecto</span></label>
+              <label>URL real del formulario<input name="formUrl" type="url" placeholder="https://forms.gle/…"></label>
+              <label class="check"><input name="whatsappEnabled" type="checkbox"> <span>Habilitar WhatsApp por defecto</span></label>
+              <label>Número internacional<input name="whatsappNumber" inputmode="numeric" placeholder="50377850367"></label>
+              <label class="full">Mensaje predeterminado de WhatsApp
+                <input name="whatsappMessage" placeholder="Hola, deseo aplicar a la plaza de {title}.">
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="form-card">
+            <legend>Redes sociales (opcional)</legend>
+            <div class="grid two">
+              <label>Facebook (HTTPS)<input name="facebook" type="url" placeholder="https://facebook.com/…"></label>
+              <label>Instagram (HTTPS)<input name="instagram" type="url" placeholder="https://instagram.com/…"></label>
+            </div>
+          </fieldset>
+
+          <div id="companyErrors" class="errors" role="alert"></div>
+          <div class="actions-bar">
+            <button id="saveCompany" type="button">Guardar datos generales</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="publishPanel" class="panel" hidden>
+        <div class="section-head">
+          <div>
+            <h2>Publicación y SEO</h2>
+            <p>Configura la URL pública del portal y consulta el estado de los despliegues en GitHub Actions.</p>
+          </div>
+        </div>
+
+        <div class="publish-grid">
+          <form id="publishForm" class="form-card" novalidate>
+            <h3>Configuración pública</h3>
+            <div class="grid">
+              <label>URL pública completa (HTTPS y barra final)
+                <input name="siteUrl" type="url" placeholder="https://usuario.github.io/gcs-empleos/">
+              </label>
+              <label>Token público de Google Search Console
+                <input name="googleSiteVerification">
+              </label>
+            </div>
+            <p class="field-hint">Idioma: es-SV · Zona horaria: America/El_Salvador (UTC-06:00)</p>
+            <div id="publishErrors" class="errors" role="alert"></div>
+            <button id="savePublish" type="button">Guardar configuración</button>
+          </form>
+
+          <div class="card deploy-state">
+            <div class="deploy-head">
+              <h3>Estado del despliegue</h3>
+              <span id="deployBadge" class="badge">Sin consulta</span>
+            </div>
+            <p id="deploymentStatus">Pulsa «Actualizar estado» para consultar la última ejecución en GitHub Actions.</p>
+            <div class="deploy-actions">
+              <button id="refreshRuns" type="button" class="secondary">Actualizar estado</button>
+              <a id="runLink" class="button-link" hidden target="_blank" rel="noopener noreferrer">Ver ejecución en GitHub ↗</a>
+            </div>
+            <p id="httpNote" class="field-hint">Un commit guardado requiere un despliegue exitoso; el estado del workflow no verifica todavía la respuesta HTTP pública.</p>
+          </div>
+        </div>
+
+        <div class="card publish-tools">
+          <h3>Herramientas de verificación</h3>
+          <div class="publish-links">
+            <a id="sitemapLink" class="tool-link" hidden target="_blank" rel="noopener noreferrer">Abrir sitemap público ↗</a>
+            <a class="tool-link" href="https://search.google.com/test/rich-results" target="_blank" rel="noopener noreferrer">Prueba de resultados enriquecidos ↗</a>
+            <a class="tool-link" href="https://search.google.com/search-console/" target="_blank" rel="noopener noreferrer">Google Search Console ↗</a>
+          </div>
+        </div>
+
+        <div class="card checklist">
+          <h3>Lista de verificación antes de publicar</h3>
+          <ul>
+            <li>Oferta completa, descripción clara y fecha original auténtica.</li>
+            <li>Al menos un canal de postulación (formulario o WhatsApp) probado y funcional.</li>
+            <li>URL pública del sitio coincidente con el repositorio de GitHub Pages.</li>
+            <li>Validar la página publicada en Rich Results Test para confirmar `JobPosting`.</li>
+          </ul>
+        </div>
+      </section>
     </div>
   </main>
 </body>

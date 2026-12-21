@@ -1,28 +1,108 @@
 import {BUILD} from './build-config.js';
-import {validateAll,effective,state,whatsappUrl,siteUrl,https,LOCATION_KEYS,APP_KEYS} from './validation.js';
+import {validateAll,effective,state,whatsappUrl,siteUrl,https,LOCATION_KEYS,APP_KEYS,SV_OFFSET} from './validation.js';
 
 const $=id=>document.getElementById(id);
 const clone=value=>structuredClone(value);
-let api=null, docs=null, sha=null, editingId=null, isNew=false, originalForm='', busy=false, idleTimer=null, lastCommit=null, conflictName=null;
+let api=null, docs=null, sha=null, editingId=null, isNew=false, originalForm='', originalDatePosted=null, busy=false, idleTimer=null, lastCommit=null, conflictName=null;
 const idleMs=15*60*1000;
 const names={draft:'Borrador',active:'Activa',expired:'Vencida',closed:'Cerrada'};
+const employmentLabels={FULL_TIME:'Tiempo completo',PART_TIME:'Medio tiempo',CONTRACTOR:'Por contrato',TEMPORARY:'Temporal',INTERN:'Pasantía',VOLUNTEER:'Voluntariado',PER_DIEM:'Por día',OTHER:'Otro'};
+const unitLabels={HOUR:'hora',DAY:'día',WEEK:'semana',MONTH:'mes',YEAR:'año'};
 const formValue=(form,name)=>form.elements.namedItem(name).value;
 const setValue=(form,name,value)=>{form.elements.namedItem(name).value=value??'';};
 const nullable=value=>value.trim()?value.trim():null;
 const lines=value=>value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-function setStatus(message){$('globalStatus').textContent=message;$('loginStatus').textContent=message;}
+
+function setStatus(message,tone='info'){
+  for(const id of ['globalStatus','loginStatus']){
+    const el=$(id);
+    if(!el)continue;
+    el.textContent=message;
+    el.hidden=!message;
+    el.className=`status-banner tone-${tone}`;
+  }
+}
 function setErrors(id,errors){$(id).textContent=errors.map(e=>typeof e==='string'?e:`${e.path}: ${e.message}`).join('\n');}
-function nowLocal(){return new Date(Date.now()-6*3600000).toISOString().slice(0,19)+'-06:00';}
-function resetIdle(){if(!docs)return;clearTimeout(idleTimer);idleTimer=setTimeout(()=>{endSession();$('loginView').hidden=false;setStatus('Sesión cerrada por inactividad.');},idleMs);}
+function nowLocal(){return new Date(Date.now()-6*3600000).toISOString().slice(0,19)+SV_OFFSET;}
+function todayLocalDate(){return nowLocal().slice(0,10);}
+function slugify(value){
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+}
+function splitIsoDateTime(value){
+  if(!value||typeof value!=='string')return {date:'',time:''};
+  const date=value.slice(0,10);
+  const time=value.length>=16 && value[10]==='T'?value.slice(11,16):'';
+  return {date,time};
+}
+function combineIsoDateTime(date,time){
+  const cleanDate=date.trim();
+  if(!cleanDate)return null;
+  const cleanTime=(time||'').trim()||'23:59';
+  return `${cleanDate}T${cleanTime}:00${SV_OFFSET}`;
+}
+function formatDateShort(value){
+  if(!value||value.length<10)return '';
+  const [y,m,d]=value.slice(0,10).split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function resetIdle(){if(!docs)return;clearTimeout(idleTimer);idleTimer=setTimeout(()=>{endSession();$('loginView').hidden=false;setStatus('Sesión cerrada por inactividad.','warn');},idleMs);}
 function endSession(){api?.logout();docs=null;sha=null;editingId=null;lastCommit=null;clearTimeout(idleTimer);$('appView').hidden=true;$('loginView').hidden=false;$('token').value='';$('logout').hidden=true;}
 function setBusy(value){busy=value;document.querySelectorAll('#appView button').forEach(button=>button.disabled=value);}
 function dirty(){return !$('editor').hidden && originalForm!==JSON.stringify(collectJob());}
+function updateDirtyIndicator(){$('dirtyBadge').hidden=!dirty();}
 function leaveEditor(){return !dirty() || confirm('Hay cambios sin guardar. ¿Quieres descartarlos?');}
-function showTab(name){for(const id of ['jobs','company','publish']){$(`${id}Panel`).hidden=id!==name;}document.querySelectorAll('[data-tab]').forEach(button=>{if(button.dataset.tab===name)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});if(name==='publish')refreshRuns();}
+
+function showTab(name){
+  if(name!=='jobs' && !$('editor').hidden){
+    if(!leaveEditor())return;
+    closeEditorView();
+  }
+  for(const id of ['jobs','company','publish']){$(`${id}Panel`).hidden=id!==name;}
+  document.querySelectorAll('[data-tab]').forEach(button=>{if(button.dataset.tab===name)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});
+  if(name==='publish')refreshRuns();
+}
+
+function closeEditorView(){
+  $('editor').hidden=true;
+  $('jobsListView').hidden=false;
+  editingId=null;
+  originalForm='';
+  originalDatePosted=null;
+}
+
 function jobBase(){return {id:'',slug:'',status:'draft',title:'',openings:null,datePosted:null,validThrough:null,updatedAt:null,employmentType:null,workMode:'presencial',location:null,summary:null,responsibilities:[],education:null,experience:null,skills:[],schedule:null,conditions:[],benefits:[],salary:null,application:{formEnabled:null,formUrl:null,whatsappEnabled:null,whatsappNumber:null,whatsappMessage:null},directApply:null};}
+
+function updateSalaryVisibility(){
+  const mode=formValue($('jobForm'),'salaryMode');
+  $('salaryUnitWrap').hidden=mode==='none';
+  $('salaryValueWrap').hidden=mode!=='value';
+  $('salaryMinWrap').hidden=mode!=='range';
+  $('salaryMaxWrap').hidden=mode!=='range';
+}
+
+function updateActionButtons(job){
+  const status=isNew?'draft':state(job);
+  const badge=$('editorStatusBadge');
+  badge.className=`badge ${status}`;
+  badge.textContent=names[status];
+  $('saveDraft').textContent=status==='draft'?'Guardar borrador':'Guardar cambios';
+  $('publishJob').hidden=status!=='draft';
+  $('closeJob').hidden=status!=='active';
+  $('reactivateJob').hidden=!(status==='closed'||status==='expired');
+  $('duplicateJob').hidden=isNew;
+  $('deleteJob').hidden=isNew;
+}
+
 function populateJob(job){
   const f=$('jobForm');
-  for(const key of ['id','slug','title','openings','datePosted','validThrough','employmentType','summary','education','experience','schedule'])setValue(f,key,job[key]);
+  for(const key of ['id','slug','title','openings','employmentType','summary','education','experience','schedule'])setValue(f,key,job[key]);
+  originalDatePosted=job.datePosted||null;
+  const posted=splitIsoDateTime(job.datePosted);
+  setValue(f,'datePostedDate',posted.date);
+  const closes=splitIsoDateTime(job.validThrough);
+  setValue(f,'validThroughDate',closes.date);
+  setValue(f,'validThroughTime',closes.time);
   for(const key of ['responsibilities','skills','conditions','benefits'])setValue(f,key,(job[key]||[]).join('\n'));
   for(const key of LOCATION_KEYS)setValue(f,key,job.location?.[key]);
   for(const key of APP_KEYS){const value=job.application?.[key];setValue(f,key,key.endsWith('Enabled')?(value===null||value===undefined?'inherit':String(value)):value);}
@@ -31,17 +111,34 @@ function populateJob(job){
   setValue(f,'salaryValue',job.salary?.value);setValue(f,'salaryMin',job.salary?.minValue);setValue(f,'salaryMax',job.salary?.maxValue);
   f.elements.namedItem('directApply').checked=job.directApply===true;
   $('channelsConfirmed').checked=false;
-  f.elements.namedItem('id').readOnly=!isNew;f.elements.namedItem('slug').readOnly=!isNew;
-  f.elements.namedItem('datePosted').readOnly=!isNew && job.status!=='draft';
-  setErrors('fieldErrors',[]);$('previewBox').hidden=true;updateInheritance();
+  const lockIdentity=!isNew;
+  const lockDate=!isNew && job.status!=='draft';
+  f.elements.namedItem('id').readOnly=lockIdentity;
+  f.elements.namedItem('slug').readOnly=lockIdentity;
+  $('generateSlug').hidden=lockIdentity;
+  f.elements.namedItem('datePostedDate').disabled=lockDate;
+  $('setTodayDate').hidden=lockDate;
+  $('datePostedHint').textContent=lockDate?'Fecha original bloqueada porque esta convocatoria ya fue publicada.':'Fecha real de apertura (no futura). Se bloquea tras publicar.';
+  setErrors('fieldErrors',[]);
+  $('previewBox').hidden=true;
+  updateSalaryVisibility();
+  updateActionButtons(job);
+  updateInheritance();
   originalForm=JSON.stringify(collectJob());
+  updateDirtyIndicator();
 }
+
 function collectJob(){
   const f=$('jobForm');const prior=editingId?docs.vacantes.jobs.find(j=>j.id===editingId):null;
   const job={...(prior?clone(prior):jobBase())};
   for(const key of ['id','slug','title'])job[key]=formValue(f,key).trim();
   job.openings=formValue(f,'openings')?Number(formValue(f,'openings')):null;
-  for(const key of ['datePosted','validThrough','employmentType','summary','education','experience','schedule'])job[key]=nullable(formValue(f,key));
+  const postedDate=formValue(f,'datePostedDate').trim();
+  if(!postedDate)job.datePosted=null;
+  else if(originalDatePosted && originalDatePosted.slice(0,10)===postedDate)job.datePosted=originalDatePosted;
+  else job.datePosted=postedDate;
+  job.validThrough=combineIsoDateTime(formValue(f,'validThroughDate'),formValue(f,'validThroughTime'));
+  for(const key of ['employmentType','summary','education','experience','schedule'])job[key]=nullable(formValue(f,key));
   for(const key of ['responsibilities','skills','conditions','benefits'])job[key]=lines(formValue(f,key));
   const loc={};for(const key of LOCATION_KEYS){const v=nullable(formValue(f,key));if(v!==null)loc[key]=v;}job.location=Object.keys(loc).length?loc:null;
   const app={};for(const key of APP_KEYS){const v=formValue(f,key);app[key]=key.endsWith('Enabled')?(v==='inherit'?null:v==='true'):nullable(v);}job.application=app;
@@ -50,31 +147,84 @@ function collectJob(){
   job.directApply=f.elements.namedItem('directApply').checked?true:null;
   return job;
 }
+
 function updateInheritance(){
   if(!docs)return;
   const job=collectJob();const result=effective(job,docs.empresa);
-  $('locationInheritance').textContent=`Ubicación efectiva: ${result.location.addressLocality||'pendiente'}, ${result.location.addressRegion||'pendiente'}.`;
+  const locOrigin=job.location?'con ajustes propios':'heredada de empresa';
+  $('locationInheritance').textContent=`Ubicación efectiva (${locOrigin}): ${[result.location.streetAddress,result.location.addressLocality,result.location.addressRegion].filter(Boolean).join(', ')||'pendiente'}.`;
   const app=result.application;
-  $('applicationInheritance').textContent=`Formulario: ${app.formEnabled?'habilitado':'deshabilitado'} (${job.application.formEnabled===null?'heredado':'propio'}). WhatsApp: ${app.whatsappEnabled?'habilitado':'deshabilitado'} (${job.application.whatsappEnabled===null?'heredado':'propio'}). ${app.formUrl?'URL de formulario configurada.':'URL de formulario pendiente.'} ${app.whatsappNumber?'Número de WhatsApp configurado.':'Número de WhatsApp pendiente.'}`;
+  const formText=`Formulario: ${app.formEnabled?'habilitado':'deshabilitado'} (${job.application.formEnabled===null?'heredado':'propio'}, ${app.formUrl?'URL configurada':'sin URL'})`;
+  const waText=`WhatsApp: ${app.whatsappEnabled?'habilitado':'deshabilitado'} (${job.application.whatsappEnabled===null?'heredado':'propio'}, ${app.whatsappNumber?'número configurado':'sin número'})`;
+  $('applicationInheritance').textContent=`${formText} · ${waText}.`;
+  updateDirtyIndicator();
 }
+
 function openJob(id){
   if(!leaveEditor())return;
   editingId=id;isNew=id===null;
   const job=id===null?jobBase():docs.vacantes.jobs.find(j=>j.id===id);
   if(!job)return;
-  $('editorTitle').textContent=id===null?'Nueva vacante':`Editar: ${job.title}`;
-  $('editor').hidden=false;populateJob(job);$('editor').scrollIntoView({block:'start'});
+  $('editorTitle').textContent=id===null?'Nueva vacante':job.title;
+  $('jobsListView').hidden=true;
+  $('editor').hidden=false;
+  populateJob(job);
+  window.scrollTo({top:0,behavior:'smooth'});
 }
+
 function renderJobs(){
   const container=$('jobList');container.replaceChildren();
   const filter=$('filterJobs').value;const query=$('searchJobs').value.toLocaleLowerCase('es-SV');
   const counts={draft:0,active:0,expired:0,closed:0};docs.vacantes.jobs.forEach(j=>counts[state(j)]++);
+  $('countAll').textContent=String(docs.vacantes.jobs.length);
+  $('countActive').textContent=String(counts.active);
+  $('countDraft').textContent=String(counts.draft);
+  $('countExpired').textContent=String(counts.expired);
+  $('countClosed').textContent=String(counts.closed);
+  document.querySelectorAll('[data-status-filter]').forEach(btn=>btn.classList.toggle('is-active',btn.dataset.statusFilter===filter));
   $('jobCounts').textContent=`${counts.active} activas · ${counts.draft} borradores · ${counts.expired} vencidas · ${counts.closed} cerradas`;
-  for(const job of docs.vacantes.jobs){const status=state(job);if(filter!=='all'&&status!==filter)continue;if(query&&!`${job.title} ${job.id}`.toLocaleLowerCase('es-SV').includes(query))continue;
-    const row=document.createElement('div');row.className='job-item';const info=document.createElement('div');const title=document.createElement('strong');title.textContent=job.title;const detail=document.createElement('p');detail.textContent=`${job.id} · ${job.slug} · `;const badge=document.createElement('span');badge.className=`badge ${status}`;badge.textContent=names[status];detail.append(badge);info.append(title,detail);const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent='Editar';button.addEventListener('click',()=>openJob(job.id));row.append(info,button);container.append(row);
+
+  for(const job of docs.vacantes.jobs){
+    const status=state(job);
+    if(filter!=='all'&&status!==filter)continue;
+    if(query&&!`${job.title} ${job.id} ${job.slug}`.toLocaleLowerCase('es-SV').includes(query))continue;
+    const row=document.createElement('div');row.className=`job-item status-${status}`;
+    const info=document.createElement('div');info.className='job-item-info';
+    const head=document.createElement('div');head.className='job-item-head';
+    const title=document.createElement('strong');title.textContent=job.title;
+    const badge=document.createElement('span');badge.className=`badge ${status}`;badge.textContent=names[status];
+    head.append(title,badge);
+    const metaParts=[job.id,`/vacantes/${job.slug}/`];
+    if(job.datePosted)metaParts.push(`Publicación: ${formatDateShort(job.datePosted)}`);
+    if(job.validThrough)metaParts.push(`Cierre: ${formatDateShort(job.validThrough)}`);
+    const detail=document.createElement('p');detail.textContent=metaParts.join(' · ');
+    info.append(head,detail);
+
+    const actions=document.createElement('div');actions.className='job-item-actions';
+    const editBtn=document.createElement('button');editBtn.type='button';editBtn.className='secondary small-btn';editBtn.textContent='Editar';editBtn.addEventListener('click',()=>openJob(job.id));
+    actions.append(editBtn);
+    row.append(info,actions);
+    container.append(row);
   }
-  if(!container.childElementCount){const p=document.createElement('p');p.textContent='No hay vacantes con estos filtros.';container.append(p);}
+  if(!container.childElementCount){
+    const empty=document.createElement('div');empty.className='card';
+    const p=document.createElement('p');p.className='help-text';p.textContent='No hay vacantes que coincidan con el filtro seleccionado.';
+    empty.append(p);container.append(empty);
+  }
 }
+
+function updateLogoPreview(){
+  const path=formValue($('companyForm'),'logoPath');
+  const img=$('logoPreview'),empty=$('logoPreviewEmpty');
+  if(path){
+    const fileName=path.split('/').at(-1);
+    img.src=`../assets/img/${fileName}`;
+    img.hidden=false;empty.hidden=true;
+  }else{
+    img.hidden=true;empty.hidden=false;
+  }
+}
+
 function renderCompany(){
   const f=$('companyForm'),c=docs.empresa;
   for(const key of ['name','sameAs','logoPath'])setValue(f,key,c.organization[key]);
@@ -82,7 +232,9 @@ function renderCompany(){
   for(const key of ['email','formUrl','whatsappNumber','whatsappMessage'])setValue(f,key,c.contact[key]);
   for(const key of ['facebook','instagram'])setValue(f,key,c.socialLinks[key]);
   f.elements.namedItem('formEnabled').checked=c.contact.formEnabled;f.elements.namedItem('whatsappEnabled').checked=c.contact.whatsappEnabled;
+  updateLogoPreview();
 }
+
 function collectCompany(){
   const f=$('companyForm'),c=clone(docs.empresa);
   c.organization.name=formValue(f,'name').trim();c.organization.sameAs=nullable(formValue(f,'sameAs'));c.organization.logoPath=nullable(formValue(f,'logoPath'));
@@ -92,34 +244,62 @@ function collectCompany(){
   for(const key of ['facebook','instagram'])c.socialLinks[key]=nullable(formValue(f,key));
   return c;
 }
-function renderPublish(){const f=$('publishForm');setValue(f,'siteUrl',docs.configuracion.siteUrl);setValue(f,'googleSiteVerification',docs.configuracion.googleSiteVerification);const link=$('sitemapLink');if(docs.configuracion.siteUrl){link.href=docs.configuracion.siteUrl+'sitemap.xml';link.hidden=false;}else link.hidden=true;}
+
+function renderPublish(){
+  const f=$('publishForm');
+  setValue(f,'siteUrl',docs.configuracion.siteUrl);
+  setValue(f,'googleSiteVerification',docs.configuracion.googleSiteVerification);
+  const link=$('sitemapLink');
+  if(docs.configuracion.siteUrl){link.href=docs.configuracion.siteUrl+'sitemap.xml';link.hidden=false;}else link.hidden=true;
+}
+
 function showApp(login){
   docs=Object.fromEntries(Object.entries(login.files).map(([key,value])=>[key,value.data]));
   sha=Object.fromEntries(Object.entries(login.files).map(([key,value])=>[key,value.sha]));
   $('loginView').hidden=true;$('appView').hidden=false;$('logout').hidden=false;
   $('sessionIdentity').textContent=`${login.user} · ${login.repository}${login.permissions?.push===false?' · Sin permiso de escritura informado':''}`;
+  closeEditorView();
   renderJobs();renderCompany();renderPublish();loadImages();resetIdle();
 }
-async function loadImages(){try{const names=await api.images();const select=$('companyForm').elements.namedItem('logoPath');const current=docs.empresa.organization.logoPath;select.replaceChildren(new Option('Sin logo',''));for(const name of names)select.add(new Option(name,`src/assets/img/${name}`));if(current && ![...select.options].some(option=>option.value===current))select.add(new Option(current.split('/').at(-1),current));select.value=current||'';}catch{setStatus('No se pudo listar imágenes; puedes continuar sin cambiar el logo.');}}
+
+async function loadImages(){
+  try{
+    const imageNames=await api.images();
+    const select=$('companyForm').elements.namedItem('logoPath');
+    const current=docs.empresa.organization.logoPath;
+    select.replaceChildren(new Option('Sin logo',''));
+    for(const name of imageNames)select.add(new Option(name,`src/assets/img/${name}`));
+    if(current && ![...select.options].some(option=>option.value===current))select.add(new Option(current.split('/').at(-1),current));
+    select.value=current||'';
+    updateLogoPreview();
+  }catch{setStatus('No se pudo listar imágenes; puedes continuar sin cambiar el logo.','warn');}
+}
+
 function errorText(error){return error.retryAfter?`${error.message} Reintenta en ${error.retryAfter} segundos.`:error.message||'Error inesperado.';}
 function checkedDocs(name,candidate){const next={...docs,[name]:candidate};const hasOpen=next.vacantes.jobs.some(job=>state(job)==='active');return validateAll(next.empresa,next.configuracion,next.vacantes,{preview:!hasOpen});}
+
 async function save(name,candidate,message){
-  if(busy)return false;setBusy(true);setStatus('Comprobando datos actuales…');
+  if(busy)return false;setBusy(true);setStatus('Comprobando datos actuales…','info');
   try{
     for(const other of ['empresa','configuracion','vacantes'])if(other!==name){const latest=await api.read(other);docs[other]=latest.data;sha[other]=latest.sha;}
-    const errors=checkedDocs(name,candidate);if(errors.length){setErrors(name==='vacantes'?'fieldErrors':name==='empresa'?'companyErrors':'publishErrors',errors);setStatus('Corrige los campos señalados.');return false;}
+    const errors=checkedDocs(name,candidate);
+    if(errors.length){setErrors(name==='vacantes'?'fieldErrors':name==='empresa'?'companyErrors':'publishErrors',errors);setStatus('Corrige los campos señalados antes de guardar.','error');return false;}
     if(conflictName===name){if(!confirm('El archivo cambió en GitHub. Ya se cargó la versión reciente. ¿Quieres aplicar tu edición sobre esa versión?'))return false;conflictName=null;}
     const result=await api.write(name,candidate,sha[name],message);
-    docs[name]=candidate;sha[name]=result.sha;lastCommit=result.commit;setStatus(BUILD.mode==='mock'?'Cambios guardados en la simulación local.':'Cambios guardados en GitHub; publicación pendiente.');renderJobs();renderCompany();renderPublish();return true;
+    docs[name]=candidate;sha[name]=result.sha;lastCommit=result.commit;
+    setStatus(BUILD.mode==='mock'?'Cambios guardados en la simulación local.':'Cambios guardados en GitHub; despliegue en cola.','success');
+    renderJobs();renderCompany();renderPublish();return true;
   }catch(error){
     if(error.status===409||error.status===422){
       try{const remote=await api.read(name);const local=docs[name];docs[name]=remote.data;sha[name]=remote.sha;conflictName=name;
         const changed=name==='vacantes'?`IDs en la versión remota: ${remote.data.jobs.map(j=>j.id).join(', ')}.`:`Claves modificadas: ${Object.keys(remote.data).filter(k=>JSON.stringify(remote.data[k])!==JSON.stringify(local[k])).join(', ')}.`;
-        setStatus(`Conflicto detectado. ${changed} Revisa la edición y vuelve a guardar para confirmar.`);
-      }catch{setStatus('Conflicto: no se pudo cargar la versión reciente. Recarga el panel.');}
-    }else setStatus(errorText(error));return false;
+        setStatus(`Conflicto detectado. ${changed} Revisa la edición y vuelve a guardar para confirmar.`,'warn');
+      }catch{setStatus('Conflicto: no se pudo cargar la versión reciente. Recarga el panel.','error');}
+    }else setStatus(errorText(error),'error');
+    return false;
   }finally{setBusy(false);}
 }
+
 async function saveJob(operation){
   if(busy)return;
   let job=collectJob();
@@ -127,11 +307,12 @@ async function saveJob(operation){
     if(isNew)return;
     const answer=prompt(`Para eliminar ${editingId}, escribe exactamente su ID:`);if(answer!==editingId)return;
     const next=clone(docs.vacantes);next.jobs=next.jobs.filter(j=>j.id!==editingId);
-    if(await save('vacantes',next,`GCS empleos: eliminar vacante ${editingId}`)){$('editor').hidden=true;editingId=null;originalForm='';}return;
+    if(await save('vacantes',next,`GCS empleos: eliminar vacante ${editingId}`)){closeEditorView();}
+    return;
   }
   if(operation==='publish'||operation==='reactivate'){
-    if(!$('channelsConfirmed').checked){setErrors('fieldErrors',['Confirma que los canales de postulación funcionan.']);return;}
-    if(!confirm(operation==='publish'?`¿Publicar la convocatoria ${job.id} con su fecha original indicada?`:`¿Reactivar la misma convocatoria ${job.id} conservando su fecha original?`))return;
+    if(!$('channelsConfirmed').checked){setErrors('fieldErrors',['Marca la casilla de confirmación indicando que los canales de postulación funcionan.']);return;}
+    if(!confirm(operation==='publish'?`¿Publicar la convocatoria ${job.id} con la fecha original indicada?`:`¿Reactivar la convocatoria ${job.id} conservando su fecha original?`))return;
     job.status='active';
   }else if(operation==='close'){
     if(!confirm(`¿Cerrar la convocatoria ${job.id}? Su página dejará de publicarse tras el despliegue.`))return;job.status='closed';
@@ -140,24 +321,94 @@ async function saveJob(operation){
   if(index>=0 && next.jobs[index].status!=='draft' && job.datePosted!==next.jobs[index].datePosted){setErrors('fieldErrors',['La fecha original de una convocatoria publicada no puede cambiar.']);return;}
   if(index>=0){const old=next.jobs[index];job.status=operation==='save'?old.status:job.status;const before={...old,updatedAt:null};const after={...job,updatedAt:null};job.updatedAt=JSON.stringify(before)===JSON.stringify(after)?old.updatedAt:nowLocal();next.jobs[index]=job;}
   else{job.status=operation==='save'?'draft':job.status;job.updatedAt=nowLocal();next.jobs.push(job);}
-  const errors=checkedDocs('vacantes',next);if(errors.length){setErrors('fieldErrors',errors);return;}
+  const errors=checkedDocs('vacantes',next);if(errors.length){setErrors('fieldErrors',errors);setStatus('Revisa los errores de validación.','error');return;}
   if(await save('vacantes',next,`GCS empleos: ${operation==='close'?'cerrar':operation==='publish'?'publicar':operation==='reactivate'?'reactivar':'actualizar'} vacante ${job.id}`)){
-    editingId=job.id;isNew=false;populateJob(job);$('editorTitle').textContent=`Editar: ${job.title}`;
+    editingId=job.id;isNew=false;populateJob(job);$('editorTitle').textContent=job.title;
   }
 }
-function duplicateJob(){if(!leaveEditor())return;const original=collectJob();editingId=null;isNew=true;const copy={...original,id:'',slug:'',status:'draft',datePosted:null,validThrough:null,updatedAt:null};$('editorTitle').textContent='Duplicar como nueva convocatoria';populateJob(copy);setStatus('Asigna un ID y una URL nuevos. Confirma la fecha real antes de publicar.');}
-function previewJob(){
-  const job=collectJob(),box=$('previewBox');box.replaceChildren();const title=document.createElement('h3');title.textContent=`Vista local · ${job.title||'Título pendiente'}`;box.append(title);
-  const details=[['Empresa',docs.empresa.organization.name],['Ubicación',Object.values(effective(job,docs.empresa).location).filter(Boolean).join(', ')],['Fecha original',job.datePosted||'Pendiente'],['Descripción',job.summary||'Pendiente'],['Funciones',job.responsibilities.join('; ')||'Pendientes'],['Estudios',job.education||'Pendientes'],['Experiencia',job.experience||'Pendiente'],['Horario',job.schedule||'Pendiente'],['Formulario',effective(job,docs.empresa).application.formEnabled&&https(effective(job,docs.empresa).application.formUrl)?'Configurado':'No disponible'],['WhatsApp',whatsappUrl(job,docs.empresa)?'Configurado':'No disponible']];
-  for(const [key,value] of details){const p=document.createElement('p');const strong=document.createElement('strong');strong.textContent=`${key}: `;p.append(strong,document.createTextNode(value));box.append(p);}box.hidden=false;box.scrollIntoView({block:'start'});
+
+function duplicateJob(){
+  if(!leaveEditor())return;
+  const original=collectJob();editingId=null;isNew=true;
+  const copy={...original,id:'',slug:'',status:'draft',datePosted:null,validThrough:null,updatedAt:null};
+  $('editorTitle').textContent='Duplicar como nueva convocatoria';
+  populateJob(copy);
+  setStatus('Asigna un ID y un slug nuevos. Selecciona la fecha real antes de publicar.','info');
 }
+
+function previewJob(){
+  const job=collectJob(),box=$('previewBox');box.replaceChildren();
+  const {application,location}=effective(job,docs.empresa);
+  const ey=document.createElement('p');ey.className='eyebrow';ey.textContent=`Vista previa local · ${docs.empresa.organization.name}`;
+  const title=document.createElement('h3');title.textContent=job.title||'Título pendiente';
+  const pills=document.createElement('div');pills.className='preview-pills';
+  const pillValues=[
+    [location.addressLocality,location.addressRegion].filter(Boolean).join(', ')||'Ubicación pendiente',
+    'Presencial',
+    job.employmentType?employmentLabels[job.employmentType]:null,
+    job.openings?`${job.openings} ${job.openings===1?'plaza':'plazas'}`:null,
+    job.datePosted?`Publicación: ${formatDateShort(job.datePosted)}`:'Fecha de publicación pendiente',
+    job.validThrough?`Cierre: ${formatDateShort(job.validThrough)} ${job.validThrough.slice(11,16)}`:null,
+  ].filter(Boolean);
+  for(const text of pillValues){const span=document.createElement('span');span.className='preview-pill';span.textContent=text;pills.append(span);}
+  box.append(ey,title,pills);
+
+  const addSection=(heading,content)=>{
+    const sec=document.createElement('div');sec.className='preview-section';
+    const h4=document.createElement('h4');h4.textContent=heading;sec.append(h4);
+    if(Array.isArray(content)){
+      if(content.length){const ul=document.createElement('ul');for(const item of content){const li=document.createElement('li');li.textContent=item;ul.append(li);}sec.append(ul);}
+      else{const p=document.createElement('p');p.className='help-text';p.textContent='Pendiente';sec.append(p);}
+    }else{const p=document.createElement('p');p.textContent=content||'Pendiente';sec.append(p);}
+    box.append(sec);
+  };
+  addSection('Resumen',job.summary);
+  addSection('Funciones',job.responsibilities);
+  addSection('Estudios y experiencia',`Estudios: ${job.education||'Pendiente'} · Experiencia: ${job.experience||'Pendiente'}`);
+  if(job.skills.length)addSection('Habilidades',job.skills);
+  addSection('Horario / jornada',job.schedule);
+  if(job.conditions.length)addSection('Condiciones laborales',job.conditions);
+  if(job.benefits.length)addSection('Prestaciones',job.benefits);
+  if(job.salary){
+    const amount=job.salary.value!=null?`USD ${job.salary.value}`:`USD ${job.salary.minValue} a USD ${job.salary.maxValue}`;
+    addSection('Salario publicable',`${amount} por ${unitLabels[job.salary.unitText]}`);
+  }
+
+  const ctaRow=document.createElement('div');ctaRow.className='preview-cta-row';
+  const hasForm=application.formEnabled===true && https(application.formUrl);
+  const hasWa=Boolean(whatsappUrl(job,docs.empresa));
+  if(hasForm){const chip=document.createElement('span');chip.className='preview-cta-chip';chip.textContent='Postularme en formulario oficial ↗';ctaRow.append(chip);}
+  if(hasWa){const chip=document.createElement('span');chip.className='preview-cta-chip secondary-chip';chip.textContent='Aplicar o consultar por WhatsApp ↗';ctaRow.append(chip);}
+  if(!hasForm&&!hasWa){const p=document.createElement('p');p.className='help-text';p.textContent='Sin canales de postulación válidos configurados todavía.';ctaRow.append(p);}
+  box.append(ctaRow);
+
+  const testCopy=clone(docs.vacantes);
+  const testJob={...clone(job),status:'active'};
+  const idx=editingId?testCopy.jobs.findIndex(j=>j.id===editingId):-1;
+  if(idx>=0)testCopy.jobs[idx]=testJob;else testCopy.jobs.push(testJob);
+  const publishChecks=validateAll(docs.empresa,docs.configuracion,testCopy,{preview:false});
+  const readiness=document.createElement('div');readiness.className='preview-readiness';
+  const strong=document.createElement('strong');
+  strong.textContent=publishChecks.length?`Pendientes para publicar (${publishChecks.length}):`:'Lista para publicar: todos los requisitos obligatorios están completos.';
+  readiness.append(strong);
+  if(publishChecks.length){
+    const ul=document.createElement('ul');
+    for(const item of publishChecks){const li=document.createElement('li');li.textContent=`${item.path}: ${item.message}`;ul.append(li);}
+    readiness.append(ul);
+  }
+  box.append(readiness);
+  box.hidden=false;box.scrollIntoView({block:'start',behavior:'smooth'});
+}
+
 async function saveCompany(){
   let candidate=collectCompany();const file=$('logoUpload').files[0];
   if(file){if(!confirm('¿Subir esta imagen autorizada al repositorio y usarla como logo?'))return;
-    try{setBusy(true);const result=await api.uploadImage(file);candidate.organization.logoPath=result.path;const select=$('companyForm').elements.namedItem('logoPath');select.add(new Option(result.path.split('/').at(-1),result.path));select.value=result.path;$('logoUpload').value='';setStatus('Imagen subida. Guardando su referencia…');}catch(error){setStatus(errorText(error));return;}finally{setBusy(false);}}
-  const errors=checkedDocs('empresa',candidate);if(errors.length){setErrors('companyErrors',errors);if(file)setStatus('La imagen se subió, pero su referencia aún no se guardó. Selecciónala y reintenta.');return;}
-  const success=await save('empresa',candidate,'GCS empleos: actualizar datos generales');if(success)loadImages();else if(file)setStatus('La imagen se subió, pero la referencia no se guardó. Reintenta seleccionando la imagen.');
+    try{setBusy(true);const result=await api.uploadImage(file);candidate.organization.logoPath=result.path;const select=$('companyForm').elements.namedItem('logoPath');select.add(new Option(result.path.split('/').at(-1),result.path));select.value=result.path;$('logoUpload').value='';updateLogoPreview();setStatus('Imagen subida. Guardando su referencia…','info');}catch(error){setStatus(errorText(error),'error');return;}finally{setBusy(false);}}
+  const errors=checkedDocs('empresa',candidate);if(errors.length){setErrors('companyErrors',errors);if(file)setStatus('La imagen se subió, pero su referencia aún no se guardó. Selecciónala y reintenta.','warn');return;}
+  setErrors('companyErrors',[]);
+  const success=await save('empresa',candidate,'GCS empleos: actualizar datos generales');if(success)loadImages();else if(file)setStatus('La imagen se subió, pero la referencia no se guardó. Reintenta seleccionando la imagen.','warn');
 }
+
 async function savePublication(){
   const f=$('publishForm'),candidate=clone(docs.configuracion),old=candidate.siteUrl;
   candidate.siteUrl=nullable(formValue(f,'siteUrl'));candidate.googleSiteVerification=nullable(formValue(f,'googleSiteVerification'));
@@ -168,29 +419,65 @@ async function savePublication(){
   }
   if(candidate.siteUrl!==old){const typed=prompt('Cambiar la URL modifica canonical y sitemap. Escribe la URL nueva completa para confirmar:');if(typed!==candidate.siteUrl)return;}
   const errors=checkedDocs('configuracion',candidate);if(errors.length){setErrors('publishErrors',errors);return;}
+  setErrors('publishErrors',[]);
   await save('configuracion',candidate,'GCS empleos: actualizar configuración pública');
 }
+
+function setDeployBadge(text,cls=''){
+  const badge=$('deployBadge');
+  badge.textContent=text;
+  badge.className=cls?`badge ${cls}`:'badge';
+}
+
 async function refreshRuns(){
-  if(!docs||BUILD.mode==='mock'){$('deploymentStatus').textContent='Simulación local: no hay despliegues.';return;}
-  try{const result=await api.runs();const runs=result.workflow_runs||[];let run=lastCommit?runs.find(r=>r.head_sha===lastCommit):runs[0];
-    if(!run){$('deploymentStatus').textContent=lastCommit?'El commit guardado aún no tiene una ejecución localizada.':'No hay ejecuciones recientes.';$('runLink').hidden=true;return;}
+  if(!docs||BUILD.mode==='mock'){setDeployBadge('Simulación','draft');$('deploymentStatus').textContent='Simulación local: no hay despliegues en GitHub Actions.';return;}
+  try{
+    const result=await api.runs();const runs=result.workflow_runs||[];let run=lastCommit?runs.find(r=>r.head_sha===lastCommit):runs[0];
+    if(!run){setDeployBadge('Pendiente','deploy-warn');$('deploymentStatus').textContent=lastCommit?'El commit guardado aún no tiene una ejecución localizada.':'No hay ejecuciones recientes.';$('runLink').hidden=true;return;}
     const label=run.status==='queued'?'En cola':run.status==='in_progress'?'En ejecución':run.conclusion==='success'?'Exitoso':run.conclusion==='failure'?'Fallido':run.conclusion==='cancelled'?'Cancelado':run.status;
+    const tone=run.conclusion==='success'?'deploy-success':(run.conclusion==='failure'||run.conclusion==='cancelled')?'deploy-error':'deploy-warn';
+    setDeployBadge(label,tone);
     $('deploymentStatus').textContent=`${lastCommit?'Ejecución del commit guardado':'Última ejecución visible'}: ${label}. ${run.created_at||''}`;
     if(run.html_url?.startsWith(`https://github.com/${BUILD.owner}/${BUILD.repo}/actions/`)){$('runLink').href=run.html_url;$('runLink').hidden=false;}else $('runLink').hidden=true;
-  }catch(error){$('deploymentStatus').textContent=`Estado desconocido. ${errorText(error)}`;$('runLink').href=`https://github.com/${BUILD.owner}/${BUILD.repo}/actions`;$('runLink').hidden=false;}
+  }catch(error){setDeployBadge('Desconocido','deploy-warn');$('deploymentStatus').textContent=`Estado desconocido. ${errorText(error)}`;$('runLink').href=`https://github.com/${BUILD.owner}/${BUILD.repo}/actions`;$('runLink').hidden=false;}
 }
+
 async function start(){
   $('repoIdentity').textContent=BUILD.mode==='mock'?'Simulación local · sin credenciales':`${BUILD.owner}/${BUILD.repo} · rama ${BUILD.branch}`;
   $('mockHint').hidden=BUILD.mode!=='mock';
   if(BUILD.mode==='mock'){$('tokenLabel').hidden=true;$('token').hidden=true;$('token').required=false;$('loginButton').textContent='Ingresar a simulación';}
   api=BUILD.mode==='mock'?await import('./mock-api.js'):await import('./github-api.js');
-  $('loginForm').addEventListener('submit',async event=>{event.preventDefault();if(busy)return;const token=$('token').value;$('token').value='';setStatus('Verificando acceso…');try{const result=await api.login(token);showApp(result);setStatus(BUILD.mode==='mock'?'Simulación local lista.':'Datos cargados. Una lectura pública no confirma permiso de escritura.');}catch(error){setStatus(errorText(error));}});
+  $('loginForm').addEventListener('submit',async event=>{event.preventDefault();if(busy)return;const token=$('token').value;$('token').value='';setStatus('Verificando acceso…','info');try{const result=await api.login(token);showApp(result);setStatus(BUILD.mode==='mock'?'Simulación local lista.':'Datos cargados correctamente.','success');}catch(error){setStatus(errorText(error),'error');}});
   $('logout').addEventListener('click',endSession);
   document.addEventListener('pointerdown',resetIdle);document.addEventListener('keydown',resetIdle);
   document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>showTab(button.dataset.tab)));
-  $('newJob').addEventListener('click',()=>openJob(null));$('cancelEdit').addEventListener('click',()=>{if(leaveEditor()){$('editor').hidden=true;editingId=null;}});
+  document.querySelectorAll('[data-status-filter]').forEach(button=>button.addEventListener('click',()=>{$('filterJobs').value=button.dataset.statusFilter;renderJobs();}));
+  $('newJob').addEventListener('click',()=>openJob(null));
+  $('cancelEdit').addEventListener('click',()=>{if(leaveEditor())closeEditorView();});
   $('searchJobs').addEventListener('input',renderJobs);$('filterJobs').addEventListener('change',renderJobs);
+
+  $('generateSlug').addEventListener('click',()=>{
+    const title=formValue($('jobForm'),'title').trim();
+    if(title){setValue($('jobForm'),'slug',slugify(title));updateInheritance();}
+  });
+  $('setTodayDate').addEventListener('click',()=>{
+    setValue($('jobForm'),'datePostedDate',todayLocalDate());
+    updateInheritance();
+  });
+  $('validThroughDate').addEventListener('change',()=>{
+    if($('validThroughDate').value && !$('validThroughTime').value)$('validThroughTime').value='23:59';
+    updateInheritance();
+  });
+  $('clearValidThrough').addEventListener('click',()=>{
+    setValue($('jobForm'),'validThroughDate','');
+    setValue($('jobForm'),'validThroughTime','');
+    updateInheritance();
+  });
+  $('jobForm').elements.namedItem('salaryMode').addEventListener('change',()=>{updateSalaryVisibility();updateInheritance();});
   $('jobForm').addEventListener('input',updateInheritance);
+  $('jobForm').addEventListener('change',updateInheritance);
+  $('companyForm').elements.namedItem('logoPath').addEventListener('change',updateLogoPreview);
+
   $('saveDraft').addEventListener('click',()=>saveJob('save'));$('publishJob').addEventListener('click',()=>saveJob('publish'));$('closeJob').addEventListener('click',()=>saveJob('close'));$('reactivateJob').addEventListener('click',()=>saveJob('reactivate'));$('deleteJob').addEventListener('click',()=>saveJob('delete'));$('duplicateJob').addEventListener('click',duplicateJob);$('previewJob').addEventListener('click',previewJob);
   $('saveCompany').addEventListener('click',saveCompany);$('savePublish').addEventListener('click',savePublication);$('refreshRuns').addEventListener('click',refreshRuns);
   window.addEventListener('beforeunload',event=>{if(dirty()){event.preventDefault();event.returnValue='';}});

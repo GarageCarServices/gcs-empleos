@@ -69,10 +69,14 @@ test('GitHub API usa host fijo, SHA y UTF-8 sin persistir token',async()=>{
   }finally{logout();globalThis.fetch=previousFetch;}
 });
 
-test('panel evita HTML dinámico y almacenamiento persistente',()=>{
+test('panel evita HTML dinámico, almacenamiento persistente y usa controles nativos de fecha/hora',()=>{
   const script=fs.readFileSync(new URL('../../src/admin/admin.js',import.meta.url),'utf8');
   const api=fs.readFileSync(new URL('../../src/admin/github-api.js',import.meta.url),'utf8');
+  const html=fs.readFileSync(new URL('../../src/admin/index.html',import.meta.url),'utf8');
   assert.doesNotMatch(script,/innerHTML|localStorage|sessionStorage|indexedDB|eval\(/);
   assert.doesNotMatch(api,/localStorage|sessionStorage|indexedDB/);
-  assert.match(fs.readFileSync(new URL('../../src/admin/index.html',import.meta.url),'utf8'),/Content-Security-Policy/);
+  assert.match(html,/Content-Security-Policy/);
+  assert.match(html,/id="datePostedDate"[^>]*type="date"/);
+  assert.match(html,/id="validThroughDate"[^>]*type="date"/);
+  assert.match(html,/id="validThroughTime"[^>]*type="time"/);
 });

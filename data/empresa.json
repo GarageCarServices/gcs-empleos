@@ -18,7 +18,7 @@
     "formUrl": "https://forms.gle/kv5mUa1uy1YKb2Lt7",
     "whatsappEnabled": true,
     "whatsappNumber": "50377850367",
-    "whatsappMessage": "Deseo aplicar a la plaza publicada."
+    "whatsappMessage": "Hola, deseo aplicar a la plaza de {title}."
   },
   "socialLinks": {
     "facebook": null,
