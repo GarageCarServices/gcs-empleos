@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "organization": {
+    "name": "Garage Car Services",
+    "sameAs": null,
+    "logoPath": "src/assets/img/gcs-logo.png"
+  },
+  "location": {
+    "addressLocality": "Soyapango",
+    "addressRegion": "San Salvador",
+    "addressCountry": "SV",
+    "streetAddress": null,
+    "postalCode": null
+  },
+  "contact": {
+    "email": null,
+    "formEnabled": true,
+    "formUrl": "https://forms.gle/kv5mUa1uy1YKb2Lt7",
+    "whatsappEnabled": true,
+    "whatsappNumber": "50377850367",
+    "whatsappMessage": "Deseo aplicar a la plaza publicada."
+  },
+  "socialLinks": {
+    "facebook": null,
+    "instagram": null
+  }
+}

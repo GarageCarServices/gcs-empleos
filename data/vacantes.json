@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "jobs": [
+    {
+      "id": "GCS-MEC-001",
+      "slug": "mecanico-automotriz",
+      "status": "draft",
+      "title": "Mecánico automotriz",
+      "openings": 1,
+      "datePosted": null,
+      "validThrough": null,
+      "updatedAt": null,
+      "employmentType": null,
+      "workMode": "presencial",
+      "location": null,
+      "summary": "Garage Car Services busca incorporar a su equipo un Mecánico Automotriz responsable, proactivo y con experiencia en mecánica general, que desee desarrollarse dentro de un taller en crecimiento. La persona seleccionada apoyará en mantenimiento preventivo y correctivo, diagnóstico y reparación de vehículos, procurando un trabajo ordenado, responsable y orientado a brindar un servicio de calidad a nuestros clientes.",
+      "responsibilities": [
+        "Realizar trabajos de mecánica general y mantenimiento automotriz.",
+        "Ejecutar revisiones, diagnósticos y reparaciones de acuerdo con el servicio requerido.",
+        "Realizar mantenimientos preventivos y correctivos.",
+        "Mantener orden y limpieza en su área de trabajo.",
+        "Cuidar adecuadamente las herramientas, equipos y vehículos asignados.",
+        "Trabajar en coordinación con el resto del equipo del taller.",
+        "Cumplir con los procedimientos y estándares de calidad establecidos."
+      ],
+      "education": "No se especifica un requisito de estudios en la información compartida.",
+      "experience": "Conocimientos y experiencia práctica en mecánica automotriz.",
+      "skills": [
+        "Responsabilidad, puntualidad y disposición para trabajar.",
+        "Capacidad para identificar y solucionar problemas mecánicos.",
+        "Buena actitud y facilidad para trabajar en equipo.",
+        "Compromiso con la calidad del trabajo realizado.",
+        "Buena atención y trato hacia los clientes.",
+        "Interés por continuar aprendiendo y desarrollándose en el área automotriz."
+      ],
+      "schedule": "Empleo a tiempo completo. El horario específico no está indicado en la información compartida.",
+      "conditions": [
+        "Estabilidad laboral.",
+        "Bonificación de acuerdo con el desempeño.",
+        "Trabajo en un ambiente enfocado en el servicio automotriz."
+      ],
+      "benefits": [
+        "Buen ambiente de trabajo.",
+        "Oportunidad de crecimiento y desarrollo dentro del taller.",
+        "Oportunidad de ampliar conocimientos y experiencia práctica."
+      ],
+      "salary": null,
+      "application": {
+        "formEnabled": true,
+        "formUrl": "https://forms.gle/kv5mUa1uy1YKb2Lt7",
+        "whatsappEnabled": true,
+        "whatsappNumber": "50377850367",
+        "whatsappMessage": "Deseo aplicar a la plaza publicada."
+      },
+      "directApply": null
+    }
+  ]
+}

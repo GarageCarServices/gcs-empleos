@@ -1,0 +1,29 @@
+name: Validar portal
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Validar datos y vista local
+        run: |
+          python scripts/validate.py --preview
+          python scripts/build.py --preview
+          python -m unittest discover -s tests
+          npm run test:admin
+      - name: Validar salida de producción cuando esté configurada
+        if: ${{ github.event_name != 'pull_request' }}
+        run: |
+          python scripts/validate.py
+          python scripts/build.py
