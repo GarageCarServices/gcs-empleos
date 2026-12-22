@@ -404,6 +404,31 @@ legend { font-weight: 750; font-size: 1rem; color: var(--dark); padding: 0 .45re
 .checklist ul { margin: 0; padding-left: 1.25rem; color: var(--muted); }
 .checklist li { margin-bottom: .35rem; }
 
+/* Admin user guide */
+.guide-main { width: calc(100% - 2rem); max-width: 920px; margin: 0 auto; padding: 2.25rem 0 3.5rem; }
+.guide-intro { max-width: 760px; margin-bottom: 1.5rem; }
+.guide-intro h1 { margin: .2rem 0 .6rem; font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.12; }
+.guide-intro > p:last-child { color: var(--muted); font-size: 1.05rem; }
+.guide-callout { background: var(--gold-soft); color: #282500; border: 1px solid #d8ca55; border-left: 5px solid var(--gold-text); border-radius: var(--radius-md); padding: 1.2rem 1.4rem; margin: 1.5rem 0; }
+.guide-callout h2 { margin-top: 0; font-size: 1.3rem; }
+.guide-callout p:last-child, .guide-callout ul:last-child { margin-bottom: 0; }
+.guide-callout li, .guide-section li { margin: .35rem 0; }
+.guide-toc { margin: 1.5rem 0 2rem; }
+.guide-toc h2 { margin: 0 0 .55rem; font-size: 1.2rem; }
+.guide-toc ul { columns: 2; padding-left: 1.2rem; margin: 0; }
+.guide-toc li { break-inside: avoid; margin: .3rem 0; }
+.guide-toc a, .guide-section a { color: var(--deep-green); font-weight: 650; }
+.guide-section { padding: 1.25rem 0 1.5rem; border-bottom: 1px solid var(--line); scroll-margin-top: 1rem; }
+.guide-section h2 { margin: 0 0 .75rem; font-size: 1.55rem; }
+.guide-section h3 { margin: 1.4rem 0 .45rem; font-size: 1.12rem; }
+.guide-section p, .guide-section li, .guide-section dd { line-height: 1.65; }
+.guide-section ul, .guide-section ol { padding-left: 1.35rem; }
+.guide-definitions { margin: .8rem 0; }
+.guide-definitions dt { margin-top: .8rem; font-weight: 750; }
+.guide-definitions dd { margin: .12rem 0 0 1rem; color: var(--muted); }
+.guide-section code { color: #064b2b; background: var(--surface-tint); border: 1px solid var(--line); border-radius: 4px; padding: .05rem .25rem; font-size: .92em; }
+.guide-footer { padding-top: 1.5rem; }
+
 @media (max-width: 860px) {
   .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .company-brand-grid, .publish-grid { grid-template-columns: 1fr; }
@@ -419,4 +444,7 @@ legend { font-weight: 750; font-size: 1rem; color: var(--dark); padding: 0 .45re
   .actions-primary, .actions-secondary { width: 100%; }
   .actions-primary button, .actions-secondary button { flex: 1; }
   .top-titles span { display: none; }
+  .guide-main { width: calc(100% - 1.25rem); padding-top: 1.5rem; }
+  .guide-callout { padding: 1rem; }
+  .guide-toc ul { columns: 1; }
 }

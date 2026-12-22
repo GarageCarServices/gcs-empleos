@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es-SV">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>Guía de uso del panel | Garage Car Services</title>
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+  <a class="skip" href="#contenido">Ir al contenido</a>
+  <header class="top">
+    <div class="top-brand">
+      <img class="admin-logo" src="../assets/img/gcs-logo.png" alt="">
+      <div class="top-titles">
+        <strong>Garage Car Services</strong>
+        <span>Guía del panel de administración</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="top-link" href="./">Volver al panel</a>
+      <a class="top-link" href="../">Ver portal</a>
+    </div>
+  </header>
+
+  <main id="contenido" class="guide-main">
+    <div class="guide-intro">
+      <p class="eyebrow">Ayuda para administradores</p>
+      <h1>Cómo usar el panel de empleos</h1>
+      <p>Esta guía explica cómo crear y mantener convocatorias, qué información puede editar y qué ocurre cuando guarda o publica cambios.</p>
+    </div>
+
+    <aside class="guide-callout" aria-labelledby="form-important">
+      <h2 id="form-important">Importante: el formulario se prepara antes</h2>
+      <p>El campo <strong>URL del formulario (HTTPS)</strong> es el enlace que abre el formulario de llenado de datos para las personas candidatas. El formulario debe estar creado anticipadamente en <strong>Google Forms</strong> o en la plataforma que la empresa haya elegido.</p>
+      <ul>
+        <li>Copie el enlace para que las personas respondan el formulario; no use un enlace de edición o administración.</li>
+        <li>Compruebe que abre con HTTPS y que una persona destinataria puede responderlo sin pedir acceso interno.</li>
+        <li>El panel solo guarda el enlace y lo muestra como botón de postulación. No crea el formulario ni recibe o guarda sus respuestas.</li>
+      </ul>
+      <p>Para compartirlo con todas las vacantes, configúrelo en <strong>Datos generales → Canales generales de postulación</strong>. Para una vacante con un formulario propio, configúrelo en <strong>Vacantes → Canales de postulación</strong>.</p>
+    </aside>
+
+    <nav class="guide-toc card" aria-label="Contenido de la guía">
+      <h2>En esta guía</h2>
+      <ul>
+        <li><a href="#acceso">Acceso seguro</a></li>
+        <li><a href="#vacantes">Administrar vacantes</a></li>
+        <li><a href="#datos">Datos generales</a></li>
+        <li><a href="#formulario">Configurar el formulario externo</a></li>
+        <li><a href="#publicacion">Publicación y SEO</a></li>
+        <li><a href="#privacidad">Información pública y privacidad</a></li>
+        <li><a href="#limites">Qué no se edita desde el panel</a></li>
+      </ul>
+    </nav>
+
+    <section class="guide-section" id="acceso">
+      <h2>1. Acceso seguro</h2>
+      <ol>
+        <li>Abra el panel y use un token personal de GitHub autorizado para el repositorio del portal. El acceso necesita lectura y escritura de contenido y lectura de ejecuciones de Actions.</li>
+        <li>El token se usa para esta sesión y se conserva en la memoria de la pestaña. Se borra al cerrar sesión, recargar o después de 15 minutos de inactividad.</li>
+        <li>No comparta el token ni lo copie en una vacante, en un formulario, en una nota o en un archivo. En equipos compartidos, cierre sesión al terminar.</li>
+      </ol>
+      <p>Si el panel local muestra «Ingresar a simulación», está usando una vista de prueba: los cambios se guardan solo en memoria y se pierden al recargar. Esa vista no publica en GitHub.</p>
+    </section>
+
+    <section class="guide-section" id="vacantes">
+      <h2>2. Administrar vacantes</h2>
+      <p>En la pestaña <strong>Vacantes</strong> puede buscar por título, ID o slug, y filtrar por estado. Abra una convocatoria con <strong>Editar</strong> o use <strong>Nueva vacante</strong> para comenzar otra.</p>
+
+      <h3>Información que puede editar</h3>
+      <ul>
+        <li><strong>Identificación y fechas:</strong> título, cantidad confirmada de plazas, tipo de empleo, fecha original y fecha/hora de cierre opcional. La modalidad disponible es presencial.</li>
+        <li><strong>Descripción y requisitos:</strong> resumen, funciones, estudios, experiencia, habilidades, horario, condiciones laborales y beneficios.</li>
+        <li><strong>Ubicación:</strong> departamento, municipio y distrito. Si no define una ubicación propia, se hereda la de Datos generales. Dirección pública y código postal son opcionales y deben ser reales.</li>
+        <li><strong>Postulación:</strong> decidir si cada canal hereda el valor general, se habilita o se deshabilita; también se pueden indicar enlaces, número y mensaje propios.</li>
+        <li><strong>Salario:</strong> dejar «No publicar salario», o ingresar un monto/rango real autorizado para publicación y seleccionar su período.</li>
+        <li><strong>Postulación directa:</strong> marcarla solo cuando se haya comprobado que el proceso cumple las pautas indicadas por Google.</li>
+      </ul>
+      <p>El ID y el slug se generan automáticamente. Identifican permanentemente una convocatoria y no se editan en una vacante existente. La fecha original queda bloqueada después de la primera publicación para no cambiar la antigüedad de la oferta.</p>
+
+      <h3>Acciones disponibles</h3>
+      <dl class="guide-definitions">
+        <dt>Guardar borrador / Guardar cambios</dt>
+        <dd>Valida y guarda el contenido en GitHub. Un borrador no aparece en el portal público. Guardar cambios en una vacante activa conserva su estado activo y actualiza su contenido.</dd>
+        <dt>Vista previa</dt>
+        <dd>Presenta una revisión local de lo que se mostraría. No publica la vacante ni envía postulaciones.</dd>
+        <dt>Publicar convocatoria / Actualizar publicación</dt>
+        <dd>Solicita confirmación y valida que la información requerida esté completa y que al menos un canal de postulación habilitado funcione. Revise la oferta antes de confirmar.</dd>
+        <dt>Cerrar convocatoria</dt>
+        <dd>La retira del listado y sitemap cuando termine el despliegue. La página pública se elimina y pasa a responder 404.</dd>
+        <dt>Reactivar convocatoria</dt>
+        <dd>Vuelve a activar una convocatoria cerrada o vencida conservando la fecha original. Confirme que todavía corresponde al mismo proceso y que el canal funciona.</dd>
+        <dt>Duplicar</dt>
+        <dd>Crea un nuevo borrador con contenido copiado y un ID/slug nuevos. La fecha de publicación y el cierre quedan vacíos; revise cada dato y asigne la fecha real antes de publicar.</dd>
+        <dt>Eliminar</dt>
+        <dd>Elimina el registro de la fuente de datos después de escribir exactamente su ID para confirmar. El historial anterior de Git puede conservar el contenido; prefiera «Cerrar convocatoria» si necesita mantener el registro en la fuente.</dd>
+      </dl>
+
+      <h3>Importar un archivo JSON o preparar un texto</h3>
+      <p><strong>Crear desde archivo JSON</strong> permite cargar un JSON con la estructura admitida. El archivo se valida y se abre como borrador sin guardar; revise especialmente fechas, ubicación, canales y condiciones antes de guardarlo.</p>
+      <p><strong>Preparar conversación con ChatGPT</strong> genera un texto para copiar a una conversación aparte. La herramienta no publica ni completa la vacante por sí sola. Revise y confirme personalmente todos los hechos; no acepte datos inventados. Si importa un JSON, el panel lo valida antes de cargarlo.</p>
+
+      <h3>Estados de una convocatoria</h3>
+      <ul>
+        <li><strong>Borrador:</strong> editable, todavía no visible al público.</li>
+        <li><strong>Activa:</strong> publicada mientras no haya vencido.</li>
+        <li><strong>Vencida:</strong> llegó la fecha/hora de cierre. Se retira automáticamente de la página pública en la siguiente compilación.</li>
+        <li><strong>Cerrada:</strong> retirada manualmente; no aparece en el listado público.</li>
+      </ul>
+      <p>Si la fecha de cierre no incluye hora, se usa 23:59 de El Salvador (UTC−06:00). El workflow programado vuelve a compilar diariamente; por ello, una expiración automática puede tardar hasta la siguiente ejecución.</p>
+    </section>
+
+    <section class="guide-section" id="datos">
+      <h2>3. Datos generales</h2>
+      <p>Esta pestaña cambia los datos de empresa que se usan como valores predeterminados y, cuando corresponde, en el portal.</p>
+      <ul>
+        <li><strong>Identidad:</strong> nombre, sitio oficial HTTPS y logo. Puede seleccionar un logo existente o subir uno autorizado en PNG, JPEG o WebP, de hasta 1 MiB. La imagen debe tener proporción ancho/alto entre 0.75 y 2.5.</li>
+        <li><strong>Ubicación predeterminada:</strong> departamento, municipio, distrito y, si se autoriza publicar, dirección y código postal.</li>
+        <li><strong>Contacto:</strong> correo público opcional, formulario y WhatsApp predeterminados.</li>
+        <li><strong>Redes sociales:</strong> enlaces HTTPS opcionales de Facebook e Instagram.</li>
+      </ul>
+      <p>Al guardar, los cambios generales se validan también contra las convocatorias activas. Si un cambio deja una oferta incompleta o sin un canal válido, corrija los datos de esa oferta o configure un canal válido antes de guardar.</p>
+    </section>
+
+    <section class="guide-section" id="formulario">
+      <h2>4. Configurar el formulario externo</h2>
+      <ol>
+        <li>Cree y configure el formulario de llenado de datos en Google Forms o en otra plataforma seleccionada por la empresa. Decida allí qué preguntas hacer y quién puede responder.</li>
+        <li>Copie el enlace que usarán las personas para <strong>responder</strong> el formulario. No copie el enlace para editarlo ni el enlace interno de administración.</li>
+        <li>Abra ese enlace en una ventana sin iniciar sesión y compruebe que se puede completar y enviar con los permisos previstos. No envíe candidaturas de prueba sin autorización.</li>
+        <li>En <strong>Datos generales → Canales generales de postulación</strong>, marque «Habilitar formulario por defecto» y pegue el enlace en «URL real del formulario». Guarde los datos generales.</li>
+        <li>Si solo una oferta tiene su propio formulario, ponga el enlace en los campos de esa vacante. Seleccione «Habilitado» para ese formulario. «Heredar de empresa» usa el enlace general.</li>
+        <li>En la vacante, confirme la casilla que indica que los canales funcionan antes de publicar o reactivar.</li>
+      </ol>
+      <p>El enlace debe comenzar con <code>https://</code>. El botón público abre la plataforma externa en otra pestaña. Las respuestas y los datos de candidatos se administran en esa plataforma, de acuerdo con su configuración y las reglas de la empresa; no se almacenan en este portal ni en los JSON de GitHub.</p>
+
+      <h3>WhatsApp</h3>
+      <p>Para usar WhatsApp, habilite el canal y escriba un número real autorizado en formato internacional, solo dígitos y sin «+» ni espacios. En El Salvador el formato esperado es 503 seguido de ocho dígitos. El mensaje puede incluir <code>{title}</code> para el puesto y <code>{id}</code> para el código de convocatoria.</p>
+      <p>Los valores generales se heredan por defecto. En una vacante, «Heredar de empresa» usa el canal general, «Habilitado» activa el canal y «Deshabilitado» lo apaga para esa vacante. Revise el resumen «Ubicación efectiva» y «Formulario/WhatsApp» que aparece bajo los campos.</p>
+    </section>
+
+    <section class="guide-section" id="publicacion">
+      <h2>5. Publicación y SEO</h2>
+      <p>En <strong>Publicación y SEO</strong> se pueden editar:</p>
+      <ul>
+        <li><strong>URL pública completa:</strong> dirección HTTPS del portal con ruta del repositorio y barra final. Debe corresponder al repositorio configurado; cambiarla requiere volver a escribir la URL para confirmar.</li>
+        <li><strong>Token público de Google Search Console:</strong> valor de verificación de la etiqueta HTML. Es un dato visible públicamente, no una contraseña.</li>
+      </ul>
+      <p>El panel también permite consultar la última ejecución de GitHub Actions, abrir su detalle y abrir el sitemap o las herramientas de Google. Guardar produce un commit; eso inicia el workflow de publicación. Un commit guardado no significa que el despliegue haya terminado: espere «Exitoso» y luego abra la URL pública para revisar el resultado.</p>
+      <p>La prueba de resultados enriquecidos y Search Console comprueban elementos de Google, pero no garantizan que una oferta sea indexada o aparezca en una búsqueda.</p>
+    </section>
+
+    <section class="guide-section" id="privacidad">
+      <h2>6. Información pública y privacidad</h2>
+      <p>El repositorio fuente es público. Por eso, los archivos JSON, incluidos los borradores, y el historial de commits pueden ser vistos por otras personas aunque una vacante no aparezca en el portal.</p>
+      <ul>
+        <li>No guarde CV, nombres, correos, teléfonos ni respuestas de candidatos en la vacante o en GitHub.</li>
+        <li>No guarde notas internas, salarios confidenciales, credenciales, contraseñas ni tokens.</li>
+        <li>Publique solo salario, dirección, condiciones, beneficios y datos de contacto autorizados para mostrarse al público.</li>
+        <li>El formulario de candidatura debe permanecer en la plataforma externa elegida y usar su propio control de acceso.</li>
+      </ul>
+    </section>
+
+    <section class="guide-section" id="limites">
+      <h2>7. Qué no se edita desde el panel</h2>
+      <ul>
+        <li>El panel no crea formularios, no recibe candidaturas ni administra respuestas de Google Forms u otra plataforma.</li>
+        <li>El ID y slug de una convocatoria existente, la rama del repositorio y el destino GitHub no son campos editables del panel.</li>
+        <li>La modalidad de trabajo está fijada como presencial. El idioma es es-SV y la zona horaria es El Salvador (UTC−06:00).</li>
+        <li>Los cambios guardados en GitHub pueden quedar pendientes si falla la validación o el workflow de publicación. Revise el mensaje del panel y el enlace a Actions; corrija los datos o vuelva a ejecutar el workflow cuando corresponda.</li>
+      </ul>
+      <p>Si aparece un error de GitHub, no repita varias veces el guardado sin revisar primero los datos remotos. Los conflictos pueden indicar que otra persona cambió el archivo desde GitHub después de abrir el panel.</p>
+    </section>
+
+    <footer class="guide-footer">
+      <a class="button" href="./">Volver al panel</a>
+    </footer>
+  </main>
+</body>
+</html>

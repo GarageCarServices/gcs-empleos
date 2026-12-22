@@ -20,6 +20,7 @@
       </div>
     </div>
     <div class="top-actions">
+      <a class="top-link" href="./ayuda.html">Guía de uso</a>
       <a class="top-link" href="../">Ver portal</a>
       <button id="logout" type="button" hidden>Cerrar sesión</button>
     </div>
@@ -243,6 +244,7 @@
                 </label>
                 <label>URL del formulario (HTTPS)
                   <input name="formUrl" type="url" placeholder="https://forms.gle/…">
+                  <span class="field-hint">Pega el enlace HTTPS para responder el formulario de datos que ya creaste en Google Forms u otra plataforma. Este panel no crea el formulario.</span>
                 </label>
                 <label>Canal de WhatsApp
                   <select name="whatsappEnabled">
@@ -369,7 +371,10 @@
             <legend>Canales generales de postulación</legend>
             <div class="grid two">
               <label class="check"><input name="formEnabled" type="checkbox"> <span>Habilitar formulario por defecto</span></label>
-              <label>URL real del formulario<input name="formUrl" type="url" placeholder="https://forms.gle/…"></label>
+              <label>URL real del formulario
+                <input name="formUrl" type="url" placeholder="https://forms.gle/…">
+                <span class="field-hint">Es el enlace HTTPS para responder el formulario de datos que debes haber creado previamente en Google Forms u otra plataforma. El panel solo guarda el enlace.</span>
+              </label>
               <label class="check"><input name="whatsappEnabled" type="checkbox"> <span>Habilitar WhatsApp por defecto</span></label>
               <label>Número internacional<input name="whatsappNumber" inputmode="numeric" placeholder="50377850367"></label>
               <label class="full">Mensaje predeterminado de WhatsApp
