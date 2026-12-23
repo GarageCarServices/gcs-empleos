@@ -8,8 +8,8 @@
       "title": "Mecánico automotriz",
       "openings": 2,
       "datePosted": "2026-12-21",
-      "validThrough": null,
-      "updatedAt": "2026-12-23T09:54:18-06:00",
+      "validThrough": "2026-12-31T23:59:00-06:00",
+      "updatedAt": "2026-12-23T11:05:02-06:00",
       "employmentType": "FULL_TIME",
       "workMode": "presencial",
       "location": {
@@ -62,7 +62,7 @@
         "whatsappNumber": "50374259078",
         "whatsappMessage": "Deseo aplicar a la plaza de {title} publicada en la convocatoria {id}"
       },
-      "directApply": null
+      "directApply": true
     },
     {
       "id": "GCS-20261221175132-D5E5",
